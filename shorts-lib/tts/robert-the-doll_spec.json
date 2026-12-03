@@ -1,0 +1,62 @@
+[
+ [
+  "Would you ask a doll for *permission*... before taking its picture?",
+  0.9
+ ],
+ [
+  "Key West, Florida. Nineteen-o-four. A boy named Gene gets a doll. He calls it... *Robert*.",
+  0.8
+ ],
+ [
+  "Gene takes him everywhere. Talks to him. Sleeps next to him.",
+  0.8
+ ],
+ [
+  "But when things break at night... Gene always says:",
+  0.5
+ ],
+ [
+  "\"*Robert* did it!\"",
+  0.9,
+  "af_sky",
+  1.0
+ ],
+ [
+  "His family hears giggling from his room. A voice... that isn't Gene's.",
+  0.8
+ ],
+ [
+  "Neighbors say the doll moves... from *window* to window.",
+  0.8
+ ],
+ [
+  "Gene never gives Robert away. Not even as an old man.",
+  0.8
+ ],
+ [
+  "After Gene dies, new owners hear *footsteps* in the attic.",
+  0.8
+ ],
+ [
+  "Today, Robert sits in a glass case in a Key West museum.",
+  0.7
+ ],
+ [
+  "Take his picture without asking... and *bad luck* follows you.",
+  0.8
+ ],
+ [
+  "The wall next to him is covered in *letters*.",
+  0.6
+ ],
+ [
+  "\"Dear Robert. Sorry I took your picture. Please... *forgive me*.\"",
+  0.9,
+  "bf_emma",
+  0.92
+ ],
+ [
+  "So... would *you* ask him first?",
+  1.2
+ ]
+]

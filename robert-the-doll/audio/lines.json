@@ -1,0 +1,100 @@
+[
+ {
+  "text": "Would you ask a doll for permission... before taking its picture?",
+  "sub": "Would you ask a doll for *permission*... before taking its picture?",
+  "voice": "af_nicole",
+  "start": 0.2,
+  "end": 4.84
+ },
+ {
+  "text": "Key West, Florida. Nineteen-o-four. A boy named Gene gets a doll. He calls it... Robert.",
+  "sub": "Key West, Florida. Nineteen-o-four. A boy named Gene gets a doll. He calls it... *Robert*.",
+  "voice": "af_nicole",
+  "start": 5.74,
+  "end": 14.41
+ },
+ {
+  "text": "Gene takes him everywhere. Talks to him. Sleeps next to him.",
+  "sub": "Gene takes him everywhere. Talks to him. Sleeps next to him.",
+  "voice": "af_nicole",
+  "start": 15.21,
+  "end": 20.792
+ },
+ {
+  "text": "But when things break at night... Gene always says:",
+  "sub": "But when things break at night... Gene always says:",
+  "voice": "af_nicole",
+  "start": 21.592,
+  "end": 25.617
+ },
+ {
+  "text": "\"Robert did it!\"",
+  "sub": "\"*Robert* did it!\"",
+  "voice": "af_sky",
+  "start": 26.117,
+  "end": 27.209
+ },
+ {
+  "text": "His family hears giggling from his room. A voice... that isn't Gene's.",
+  "sub": "His family hears giggling from his room. A voice... that isn't Gene's.",
+  "voice": "af_nicole",
+  "start": 28.109,
+  "end": 34.059
+ },
+ {
+  "text": "Neighbors say the doll moves... from window to window.",
+  "sub": "Neighbors say the doll moves... from *window* to window.",
+  "voice": "af_nicole",
+  "start": 34.86,
+  "end": 39.071
+ },
+ {
+  "text": "Gene never gives Robert away. Not even as an old man.",
+  "sub": "Gene never gives Robert away. Not even as an old man.",
+  "voice": "af_nicole",
+  "start": 39.871,
+  "end": 45.319
+ },
+ {
+  "text": "After Gene dies, new owners hear footsteps in the attic.",
+  "sub": "After Gene dies, new owners hear *footsteps* in the attic.",
+  "voice": "af_nicole",
+  "start": 46.119,
+  "end": 50.779
+ },
+ {
+  "text": "Today, Robert sits in a glass case in a Key West museum.",
+  "sub": "Today, Robert sits in a glass case in a Key West museum.",
+  "voice": "af_nicole",
+  "start": 51.579,
+  "end": 56.489
+ },
+ {
+  "text": "Take his picture without asking... and bad luck follows you.",
+  "sub": "Take his picture without asking... and *bad luck* follows you.",
+  "voice": "af_nicole",
+  "start": 57.189,
+  "end": 61.842
+ },
+ {
+  "text": "The wall next to him is covered in letters.",
+  "sub": "The wall next to him is covered in *letters*.",
+  "voice": "af_nicole",
+  "start": 62.642,
+  "end": 66.209
+ },
+ {
+  "text": "\"Dear Robert. Sorry I took your picture. Please... forgive me.\"",
+  "sub": "\"Dear Robert. Sorry I took your picture. Please... *forgive me*.\"",
+  "voice": "bf_emma",
+  "start": 66.809,
+  "end": 70.081
+ },
+ {
+  "text": "So... would you ask him first?",
+  "sub": "So... would *you* ask him first?",
+  "voice": "af_nicole",
+  "start": 70.981,
+  "end": 72.737
+ }
+]

@@ -1,0 +1,72 @@
+[
+ [
+  "What if you got a text... from your *own* number?",
+  0.9
+ ],
+ [
+  "Eleven forty-two PM. Lena is home alone. Her phone buzzes.",
+  0.6
+ ],
+ [
+  "The sender... is her *own* number.",
+  0.6
+ ],
+ [
+  "\"Don't go outside after *midnight*. Not even to the door.\"",
+  0.9,
+  "af_heart",
+  0.85
+ ],
+ [
+  "She checks her sent messages. It's there. Sent at twelve-o-three. *Twenty minutes from now*.",
+  0.9
+ ],
+ [
+  "At eleven fifty-eight... someone knocks.",
+  0.5
+ ],
+ [
+  "\"Lena, it's me! Open up, my car broke *down*!\"",
+  0.7,
+  "am_adam",
+  1.05
+ ],
+ [
+  "It's Mark. Her best friend. She reaches for the door...",
+  0.6
+ ],
+ [
+  "Her phone buzzes again.",
+  0.4
+ ],
+ [
+  "\"That's not *Mark*.\"",
+  0.9,
+  "af_heart",
+  0.85
+ ],
+ [
+  "Then her phone rings. It's Mark. Calling from home. Miles away.",
+  0.5
+ ],
+ [
+  "\"Lena? I'm at home. Why are you *whispering*?\"",
+  0.9,
+  "am_adam",
+  1.0
+ ],
+ [
+  "The knocking stops. Midnight. The house goes silent. One last message.",
+  0.6
+ ],
+ [
+  "\"Good. You listened. Now... don't look at the *window*.\"",
+  1.0,
+  "af_heart",
+  0.85
+ ],
+ [
+  "Would *you* have opened the door?",
+  1.2
+ ]
+]

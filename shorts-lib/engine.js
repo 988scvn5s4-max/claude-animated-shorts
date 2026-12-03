@@ -2,7 +2,8 @@
 // A story module calls boot({ title, endHTML, build, sfx, ... }). Everything is a pure function of
 // time t, so a page plays live (click) or renders frame by frame (?render=1, see render.mjs).
 // Narration and its timing come from ./audio/voice.mp3 and ./audio/lines.json (one entry per line:
-// {text, sub, start, end}); subtitles are shown automatically, *word* = red key word.
+// {text, sub, start, end, voice}); subtitles are shown automatically, *word* = red key word.
+// story.speakers = { voiceId: { name, color } } labels dialogue lines spoken by another voice.
 import * as THREE from 'three';
 import { makeSfx } from './sfx.js';
 export { THREE };
@@ -161,7 +162,8 @@ export async function boot(story) {
     update(t);
     let html = '';
     for (let i = 0; i < L.length; i++) { const until = Math.min(i + 1 < L.length ? L[i + 1].start : END, L[i].end + 1.2);
-      if (t >= L[i].start - 0.05 && t < until) html = fmt(L[i].sub); }
+      if (t >= L[i].start - 0.05 && t < until) { const who = story.speakers?.[L[i].voice];
+        html = who ? `<div class="who" style="color:${who.color}">${who.name}</div><i>${fmt(L[i].sub)}</i>` : fmt(L[i].sub); } }
     if (t >= END) html = '';
     if (html !== lastSub) { $('sub').innerHTML = html; lastSub = html; }
     ui.set('end', ss(END, END + 0.4, t));

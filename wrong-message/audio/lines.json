@@ -1,0 +1,107 @@
+[
+ {
+  "text": "What if you got a text... from your own number?",
+  "sub": "What if you got a text... from your *own* number?",
+  "voice": "am_michael",
+  "start": 0.2,
+  "end": 2.732
+ },
+ {
+  "text": "Eleven forty-two PM. Lena is home alone. Her phone buzzes.",
+  "sub": "Eleven forty-two PM. Lena is home alone. Her phone buzzes.",
+  "voice": "am_michael",
+  "start": 3.632,
+  "end": 8.55
+ },
+ {
+  "text": "The sender... is her own number.",
+  "sub": "The sender... is her *own* number.",
+  "voice": "am_michael",
+  "start": 9.15,
+  "end": 11.067
+ },
+ {
+  "text": "\"Don't go outside after midnight. Not even to the door.\"",
+  "sub": "\"Don't go outside after *midnight*. Not even to the door.\"",
+  "voice": "af_heart",
+  "start": 11.667,
+  "end": 15.019
+ },
+ {
+  "text": "She checks her sent messages. It's there. Sent at twelve-o-three. Twenty minutes from now.",
+  "sub": "She checks her sent messages. It's there. Sent at twelve-o-three. *Twenty minutes from now*.",
+  "voice": "am_michael",
+  "start": 15.919,
+  "end": 21.63
+ },
+ {
+  "text": "At eleven fifty-eight... someone knocks.",
+  "sub": "At eleven fifty-eight... someone knocks.",
+  "voice": "am_michael",
+  "start": 22.53,
+  "end": 25.086
+ },
+ {
+  "text": "\"Lena, it's me! Open up, my car broke down!\"",
+  "sub": "\"Lena, it's me! Open up, my car broke *down*!\"",
+  "voice": "door",
+  "start": 25.586,
+  "end": 28.214
+ },
+ {
+  "text": "It's Mark. Her best friend. She reaches for the door...",
+  "sub": "It's Mark. Her best friend. She reaches for the door...",
+  "voice": "am_michael",
+  "start": 28.914,
+  "end": 32.151
+ },
+ {
+  "text": "Her phone buzzes again.",
+  "sub": "Her phone buzzes again.",
+  "voice": "am_michael",
+  "start": 32.751,
+  "end": 34.345
+ },
+ {
+  "text": "\"That's not Mark.\"",
+  "sub": "\"That's not *Mark*.\"",
+  "voice": "af_heart",
+  "start": 34.745,
+  "end": 35.862
+ },
+ {
+  "text": "Then her phone rings. It's Mark. Calling from home. Miles away.",
+  "sub": "Then her phone rings. It's Mark. Calling from home. Miles away.",
+  "voice": "am_michael",
+  "start": 36.762,
+  "end": 40.76
+ },
+ {
+  "text": "\"Lena? I'm at home. Why are you whispering?\"",
+  "sub": "\"Lena? I'm at home. Why are you *whispering*?\"",
+  "voice": "phone",
+  "start": 41.26,
+  "end": 43.399
+ },
+ {
+  "text": "The knocking stops. Midnight. The house goes silent. One last message.",
+  "sub": "The knocking stops. Midnight. The house goes silent. One last message.",
+  "voice": "am_michael",
+  "start": 44.299,
+  "end": 49.021
+ },
+ {
+  "text": "\"Good. You listened. Now... don't look at the window.\"",
+  "sub": "\"Good. You listened. Now... don't look at the *window*.\"",
+  "voice": "af_heart",
+  "start": 49.621,
+  "end": 52.687
+ },
+ {
+  "text": "Would you have opened the door?",
+  "sub": "Would *you* have opened the door?",
+  "voice": "am_michael",
+  "start": 53.687,
+  "end": 55.225
+ }
+]

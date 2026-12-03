@@ -1,0 +1,60 @@
+[
+ [
+  "What if you woke up... in a prison with *hundreds* of floors?",
+  0.9
+ ],
+ [
+  "Goreng wakes up on level forty-eight. With an old man named Trimagasi.",
+  0.6
+ ],
+ [
+  "\"Forty-eight. A good level. We *eat*.\"",
+  0.8,
+  "bm_lewis",
+  0.9
+ ],
+ [
+  "Once a day, a platform full of food comes down. The levels above eat first. Below... there's *less*.",
+  0.7
+ ],
+ [
+  "\"What about the people *below* us?\"",
+  0.6,
+  "am_adam",
+  0.95
+ ],
+ [
+  "\"There are three kinds of people. Those above. Those below. And those who *fall*.\"",
+  0.9,
+  "bm_lewis",
+  0.9
+ ],
+ [
+  "Every month, you wake up on a new level. Maybe the top. Maybe... the *bottom*.",
+  0.8
+ ],
+ [
+  "Next month: level one-seventy-one. The platform arrives *empty*.",
+  0.8
+ ],
+ [
+  "And Trimagasi looks at Goreng... like he's no longer his cellmate.",
+  0.9
+ ],
+ [
+  "Goreng survives. He rides the platform *down*... to make everyone share.",
+  0.8
+ ],
+ [
+  "At the very bottom... he finds a *child*.",
+  0.8
+ ],
+ [
+  "He sends her up to the top. As a *message*.",
+  0.9
+ ],
+ [
+  "Would *you* share... if you knew you'd be at the bottom next month?",
+  1.2
+ ]
+]
