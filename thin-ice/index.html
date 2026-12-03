@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What if you fell through thin ice?</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; }
+  /* Fixed 1920x1080 (16:9) stage, scaled to fit the window */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+           transform-origin: 0 0; overflow: hidden; background: #000; }
+  #stage canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #tint { background: radial-gradient(ellipse at 50% 30%, rgba(40,140,170,.25), rgba(2,25,40,.75)); opacity: 0; }
+  #vignette { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+  #flash { background: #fff; opacity: 0; }
+  #title { position: absolute; top: 46px; left: 0; right: 0; text-align: center; color: #fff;
+           font-size: 64px; letter-spacing: 1px; text-shadow: 0 0 14px rgba(0,0,0,.8), 0 4px 0 #000;
+           -webkit-text-stroke: 2px #000; }
+  .red { color: #ff2a2a; }
+  #hud { position: absolute; top: 40px; right: 56px; text-align: right; color: #fff; }
+  #bpm { font-size: 58px; -webkit-text-stroke: 2px #000; text-shadow: 0 3px 0 #000; }
+  #bpm .heart { color: #ff2a2a; display: inline-block; }
+  #bpm small { font-size: 28px; }
+  #label { margin-top: 6px; display: inline-block; background: #ff2a2a; color: #fff; font-size: 26px;
+           padding: 6px 14px; border-radius: 6px; letter-spacing: 2px; }
+  #sub { position: absolute; bottom: 92px; left: 160px; right: 160px; text-align: center; color: #fff;
+         font-size: 66px; line-height: 1.15; -webkit-text-stroke: 3px #000; paint-order: stroke fill;
+         text-shadow: 0 5px 0 #000, 0 0 20px rgba(0,0,0,.7); }
+  #end { background: linear-gradient(180deg, rgba(0,5,15,.55), rgba(0,5,15,.88)); opacity: 0;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+         text-align: center; }
+  #end .dram { font-size: 26px; letter-spacing: 6px; border: 3px solid #fff; padding: 6px 18px; margin-bottom: 34px; }
+  #end .fact { font-family: Arial, sans-serif; font-weight: bold; font-size: 38px; max-width: 1300px; line-height: 1.35; color: #dfe9f2; }
+  #end .q { font-size: 76px; margin-top: 46px; -webkit-text-stroke: 2px #000; }
+  #end .follow { font-size: 30px; margin-top: 34px; color: #9fb4c8; letter-spacing: 1px; }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+           flex-direction: column; gap: 18px; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; z-index: 10;
+           font-size: 34px; text-align: center; }
+  #start b { font-size: 90px; }
+  #start span { font-family: Arial, sans-serif; font-size: 20px; color: #bbb; }
+  body.render #start { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="tint"></div>
+  <div class="layer" id="vignette"></div>
+  <div class="layer" id="flash"></div>
+  <div id="title">What if you fell through <span class="red">thin ice</span>?</div>
+  <div id="hud">
+    <div id="bpm"><span class="heart">&#10084;</span> <span id="bpmv">96</span> <small>BPM</small></div>
+    <div id="label">THIN ICE</div>
+  </div>
+  <div id="sub"></div>
+  <div class="layer" id="end">
+    <div class="dram">DRAMATIZATION</div>
+    <div class="fact">Real survival rule <span class="red">1-10-1</span>: about 1 minute of cold shock,
+      about 10 minutes of useful movement, and up to 1 hour before hypothermia knocks you out.</div>
+    <div class="q">Would you have <span class="red">turned back</span>?</div>
+    <div class="follow">Follow for more "What would happen if..."</div>
+  </div>
+</div>
+<div id="start"><b>&#9654;</b>Click to play (with sound)<span>Press R to restart</span></div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
