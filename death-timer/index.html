@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What if you could see when everyone will die?</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; }
+  /* Fixed 1920x1080 (16:9) stage, scaled to fit the window */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+           transform-origin: 0 0; overflow: hidden; background: #000; }
+  #stage canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #tint { background: radial-gradient(ellipse at 50% 30%, rgba(40,140,170,.25), rgba(2,25,40,.75)); opacity: 0; }
+  #vignette { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+  #flash { background: #fff; opacity: 0; }
+  #title { position: absolute; top: 46px; left: 0; right: 0; text-align: center; color: #fff;
+           font-size: 64px; letter-spacing: 1px; text-shadow: 0 0 14px rgba(0,0,0,.8), 0 4px 0 #000;
+           -webkit-text-stroke: 2px #000; }
+  .red { color: #ff2a2a; }
+  #hud { position: absolute; top: 40px; right: 56px; text-align: right; color: #fff; }
+  #bpm { font-size: 58px; -webkit-text-stroke: 2px #000; text-shadow: 0 3px 0 #000; }
+  #bpm .heart { color: #ff2a2a; display: inline-block; }
+  #bpm small { font-size: 28px; }
+  #label { margin-top: 6px; display: inline-block; background: #ff2a2a; color: #fff; font-size: 26px;
+           padding: 6px 14px; border-radius: 6px; letter-spacing: 2px; }
+  #sub { position: absolute; bottom: 92px; left: 160px; right: 160px; text-align: center; color: #fff;
+         font-size: 66px; line-height: 1.15; -webkit-text-stroke: 3px #000; paint-order: stroke fill;
+         text-shadow: 0 5px 0 #000, 0 0 20px rgba(0,0,0,.7); }
+  #end { background: linear-gradient(180deg, rgba(0,5,15,.55), rgba(0,5,15,.88)); opacity: 0;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+         text-align: center; }
+  #end .dram { font-size: 26px; letter-spacing: 6px; border: 3px solid #fff; padding: 6px 18px; margin-bottom: 34px; }
+  #end .fact { font-family: Arial, sans-serif; font-weight: bold; font-size: 38px; max-width: 1300px; line-height: 1.35; color: #dfe9f2; }
+  #end .q { font-size: 76px; margin-top: 46px; -webkit-text-stroke: 2px #000; }
+  #end .follow { font-size: 30px; margin-top: 34px; color: #9fb4c8; letter-spacing: 1px; }
+  #numlab { font-size: 30px; letter-spacing: 6px; color: #fff; -webkit-text-stroke: 1px #000; }
+  #num { font-family: "Courier New", monospace; font-weight: bold; font-size: 92px; color: #fff; letter-spacing: 4px;
+         -webkit-text-stroke: 2px #000; text-shadow: 0 0 24px rgba(255,40,40,.8), 0 4px 0 #000; }
+  #num.danger { color: #ff2a2a; } #num.safe { color: #5dff9a; text-shadow: 0 0 24px rgba(60,255,140,.8), 0 4px 0 #000; }
+  #end .vote { display: flex; gap: 90px; margin-top: 40px; font-size: 60px; -webkit-text-stroke: 2px #000; }
+  #end .vote b { font-size: 90px; margin-right: 12px; }
+  #end .fact { margin-top: 56px; }
+  #end .follow { color: #fff; font-size: 40px; margin-top: 50px; background: #ff2a2a; padding: 10px 26px; border-radius: 10px; }
+  #end .q { margin-top: 10px; }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+           flex-direction: column; gap: 18px; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; z-index: 10;
+           font-size: 34px; text-align: center; }
+  #start b { font-size: 90px; }
+  #start span { font-family: Arial, sans-serif; font-size: 20px; color: #bbb; }
+  body.render #start { display: none; }
+  #switch { position: fixed; right: 12px; bottom: 10px; z-index: 11; font: 14px Arial, sans-serif; color: #aaa; }
+  #switch a { color: #ddd; }
+  body.render #switch { display: none; }
+  /* ---- 9:16 vertical layout (?vertical). Keeps text out of TikTok's UI zones:
+     top ~150 px, bottom ~420 px, right-hand buttons. ---- */
+  body.vertical #stage, body.vertical #stage canvas { width: 1080px; height: 1920px; }
+  body.vertical #title { top: 170px; left: 70px; right: 70px; font-size: 74px; line-height: 1.12; }
+  body.vertical #hud { top: 360px; left: 0; right: 0; text-align: center; }
+  body.vertical #bpm { font-size: 62px; }
+  body.vertical #sub { bottom: 470px; left: 60px; right: 150px; font-size: 72px; }
+  body.vertical #end .fact { font-size: 42px; max-width: 900px; }
+  body.vertical #end .q { font-size: 84px; max-width: 900px; }
+  body.vertical #end .follow { font-size: 34px; max-width: 900px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="tint"></div>
+  <div class="layer" id="vignette"></div>
+  <div class="layer" id="flash"></div>
+  <div id="title">What if you could see when everyone will <span class="red">die</span>?</div>
+  <div id="hud">
+    <div id="numlab">YOUR NUMBER</div>
+    <div id="num">??:??:??</div>
+  </div>
+  <div id="sub"></div>
+  <div class="layer" id="end">
+    <div class="dram">DRAMATIZATION</div>
+    <div class="q">Would you want to know <span class="red">your number</span>?</div>
+    <div class="vote"><div><b>&#10084;&#65039;</b>= YES</div><div><b>&#128172;</b>= NO</div></div>
+    <div class="fact">Real study (Psychological Review, 2017): almost <span class="red">9 in 10</span> people said they would NOT want to know when they will die.</div>
+    <div class="follow">PART 2: Can you save him? Follow</div>
+  </div>
+</div>
+<div id="start"><b>&#9654;</b>Click to play (with sound)<span>Press R to restart</span></div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
