@@ -9,9 +9,9 @@ Movie recap. 9:16 TikTok short (~71 s), Three.js scene, narration: Kokoro TTS �
 
 ## TikTok caption
 
-Something is walking toward you... and it never stops. 🚶 Would YOU pass it on? ❤️ = instantly 💬 = never
+It looks like anyone. It only walks. And it never, ever stops. 🚶 The only way out is to pass it on to someone else. Would YOU pass it on? ❤️ = instantly 💬 = never
 
-#itfollows #movierecap #horrormovie #filmtok #movie #fyp #horror #creepy
+#itfollows #movierecap #horrormovie #filmtok #movietok #horror #creepy #scary #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

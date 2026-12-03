@@ -9,9 +9,9 @@ Internet legend. 9:16 TikTok short (~53 s), Three.js scene, narration: Kokoro TT
 
 ## TikTok caption
 
-What if you fell through the floor... into rooms that never end? 🟨 Go deeper or stay? ❤️ = deeper 💬 = stay
+One wrong step... and you slip out of reality. 🟨 Yellow walls. Humming lights. Rooms that never end. And footsteps that aren't yours. Go deeper or stay? ❤️ = deeper 💬 = stay
 
-#backrooms #liminalspace #internetlegend #creepy #horror #fyp #scary #level0
+#backrooms #liminalspace #internetlegend #creepypasta #level0 #horror #creepy #scary #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

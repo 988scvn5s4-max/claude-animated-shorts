@@ -9,9 +9,9 @@ Legend + true event. 9:16 TikTok short (~74 s), Three.js scene, narration: Kokor
 
 ## TikTok caption
 
-Red eyes in the dark... and a year later, the bridge fell. 🦋 Was Mothman a warning? ❤️ = a warning 💬 = something worse
+Glowing red eyes. Wings 10 feet wide. 🦋 A whole town saw it in 1966... and one year later the Silver Bridge collapsed. Was Mothman a warning? ❤️ = a warning 💬 = something worse
 
-#mothman #pointpleasant #cryptid #legend #creepy #unsolved #fyp #scarystory
+#mothman #pointpleasant #cryptid #legend #silverbridge #creepy #paranormal #scarystory #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

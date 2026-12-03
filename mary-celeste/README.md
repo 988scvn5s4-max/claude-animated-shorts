@@ -9,9 +9,9 @@ True story / mystery. 9:16 TikTok short (~61 s), Three.js scene, narration: Koko
 
 ## TikTok caption
 
-In 1872 a ship was found sailing on its own. 🚢 Food for 6 months, no damage... and all 10 people gone. Would YOU have stepped on board? ❤️ = yes 💬 = never
+A ship drifting alone in the Atlantic. 🚢 Food for six months. No damage. No storm. But all 10 people on board... gone. Nobody knows why. Would YOU have climbed aboard? ❤️ = yes 💬 = never
 
-#maryceleste #ghostship #unsolvedmysteries #truestory #mystery #history #fyp #creepy
+#maryceleste #ghostship #unsolvedmysteries #truestory #mystery #history #ocean #creepy #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

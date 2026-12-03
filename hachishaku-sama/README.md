@@ -9,9 +9,9 @@ Japanese legend. 9:16 TikTok short (~75 s), Three.js scene, narration: Kokoro TT
 
 ## TikTok caption
 
-If you ever hear "po... po... po..." — don't look over the fence. 👒 Would YOU have opened the door? ❤️ = never 💬 = I would have
+"Po... po... po..." 👒 If you ever hear this sound, don't look over the fence. She is 8 feet tall, and once she likes you... she never stops coming. Would YOU have opened the door? ❤️ = never 💬 = I would have
 
-#hachishakusama #japaneselegend #urbanlegend #japan #creepy #scarystory #fyp #horror
+#hachishakusama #japaneselegend #urbanlegend #japan #creepypasta #scarystory #horror #creepy #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

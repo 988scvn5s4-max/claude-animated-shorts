@@ -9,9 +9,9 @@ Urban legend. 9:16 TikTok short (~71 s), Three.js scene, narration: Kokoro TTS �
 
 ## TikTok caption
 
-The truck behind her kept flashing its lights... she thought HE was the danger. 🚗 Will YOU check your back seat tonight? ❤️ = always 💬 = now I will
+A truck kept flashing its lights at her the whole drive home. 🚗 She thought HE was the danger... she was wrong. Will YOU check your back seat tonight? ❤️ = always 💬 = I will now
 
-#urbanlegend #backseat #scarystory #creepy #horrorstory #fyp #storytime #nightdrive
+#urbanlegend #backseat #scarystory #horrorstory #creepy #nightdrive #storytime #horror #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

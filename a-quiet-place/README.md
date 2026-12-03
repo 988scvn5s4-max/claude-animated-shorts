@@ -9,9 +9,9 @@ Movie recap. 9:16 TikTok short (~68 s), Three.js scene, narration: Kokoro TTS �
 
 ## TikTok caption
 
-What if one single sound could kill you? 🤫 Could YOU stay silent to survive? ❤️ = easy 💬 = no chance
+One sound, and they find you. 🤫 Blind creatures that hear everything — and a family that can never make a noise. Could YOU stay silent to survive? ❤️ = easy 💬 = no chance
 
-#aquietplace #movierecap #horrormovie #movie #filmtok #fyp #horror #moviescene
+#aquietplace #movierecap #horrormovie #filmtok #movietok #horror #moviescene #creepy #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

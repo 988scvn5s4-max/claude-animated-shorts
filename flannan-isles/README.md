@@ -9,9 +9,9 @@ True story / mystery. 9:16 TikTok short (~67 s), Three.js scene, narration: Koko
 
 ## TikTok caption
 
-1900: three lighthouse keepers vanished from a tiny island. 🌊 The clock stopped. A chair knocked over. What do YOU think happened? 💬
+December 1900. Three lighthouse keepers on a tiny island... and one day, nobody answers. 🌊 The clock had stopped. A chair lay on the floor. One coat was still on its hook. What happened to them? 💬
 
-#flannanisles #lighthouse #unsolvedmysteries #truestory #mystery #scotland #fyp #creepy
+#flannanisles #lighthouse #unsolvedmysteries #truestory #mystery #scotland #history #creepy #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

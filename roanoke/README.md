@@ -9,9 +9,9 @@ True story / mystery. 9:16 TikTok short (~63 s), Three.js scene, narration: Koko
 
 ## TikTok caption
 
-115 people vanished in 1587... and left only one word carved into a post: CROATOAN. 🪵 Where do YOU think they went? 💬
+115 people vanished without a trace in 1587. 🪵 No bodies. No graves. Just one word carved into a post: CROATOAN. Where do YOU think they went? 💬
 
-#roanoke #lostcolony #croatoan #unsolvedmysteries #history #truestory #fyp #mystery
+#roanoke #lostcolony #croatoan #unsolvedmysteries #history #truestory #mystery #creepy #fyp #foryou
 
 Best time to post: 20:00–21:00.
 

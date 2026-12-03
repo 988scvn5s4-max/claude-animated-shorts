@@ -9,9 +9,9 @@ True story / mystery. 9:16 TikTok short (~63 s), Three.js scene, narration: Koko
 
 ## TikTok caption
 
-A man found on a beach in 1948. Every label cut from his clothes. A secret note: "Tamám Shud." And a code nobody has ever cracked. 🔐 Could YOU crack it? ❤️ = I'll try 💬 = impossible
+Found dead on a beach in 1948. 🔐 Every label cut from his clothes. A hidden note: "Tamám Shud" — it is ended. And a code that nobody has cracked to this day. Could YOU solve it? ❤️ = I'll try 💬 = impossible
 
-#somertonman #tamamshud #unsolvedmysteries #truecrime #code #mystery #fyp #history
+#somertonman #tamamshud #unsolvedmysteries #truecrime #secretcode #mystery #history #creepy #fyp #foryou
 
 Best time to post: 20:00–21:00.
 
