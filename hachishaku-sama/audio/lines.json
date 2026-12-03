@@ -1,0 +1,100 @@
+[
+ {
+  "text": "If you ever hear... po... po... po... don't look over the fence.",
+  "sub": "If you ever hear... *po... po... po*... don't look over the fence.",
+  "voice": "af_nicole",
+  "start": 0.2,
+  "end": 5.044
+ },
+ {
+  "text": "This is a legend from Japan. Hachishaku-sama.",
+  "sub": "This is a legend from Japan. *Hachishaku-sama*.",
+  "voice": "af_nicole",
+  "start": 5.944,
+  "end": 10.437
+ },
+ {
+  "text": "A boy visits his grandparents in the countryside for the summer.",
+  "sub": "A boy visits his grandparents in the countryside for the summer.",
+  "voice": "af_nicole",
+  "start": 11.137,
+  "end": 16.316
+ },
+ {
+  "text": "In the garden, he hears a strange, deep sound. Po... po... po.",
+  "sub": "In the garden, he hears a strange, deep sound. Po... po... po.",
+  "voice": "af_nicole",
+  "start": 16.916,
+  "end": 22.937
+ },
+ {
+  "text": "Above the hedge, he sees a white hat. The hedge is eight feet tall.",
+  "sub": "Above the hedge, he sees a white hat. The hedge is *eight feet* tall.",
+  "voice": "af_nicole",
+  "start": 23.737,
+  "end": 29.866
+ },
+ {
+  "text": "A woman in a white dress walks past. Then... she's gone.",
+  "sub": "A woman in a white dress walks past. Then... she's *gone*.",
+  "voice": "af_nicole",
+  "start": 30.666,
+  "end": 35.739
+ },
+ {
+  "text": "He tells his grandparents. Their faces turn white.",
+  "sub": "He tells his grandparents. Their faces turn *white*.",
+  "voice": "af_nicole",
+  "start": 36.539,
+  "end": 40.605
+ },
+ {
+  "text": "\"She has seen you. Once she likes you... she never stops coming.\"",
+  "sub": "\"She has seen you. Once she likes you... she *never* stops coming.\"",
+  "voice": "af_sarah",
+  "start": 41.206,
+  "end": 44.689
+ },
+ {
+  "text": "They lock him in a room covered in paper charms. Salt in the corners.",
+  "sub": "They lock him in a room covered in paper charms. Salt in the corners.",
+  "voice": "af_nicole",
+  "start": 45.589,
+  "end": 51.824
+ },
+ {
+  "text": "That night, a voice at the door. It sounds just like his grandpa.",
+  "sub": "That night, a voice at the door. It sounds just like his grandpa.",
+  "voice": "af_nicole",
+  "start": 52.524,
+  "end": 58.123
+ },
+ {
+  "text": "\"It's me. You can open the door now.\"",
+  "sub": "\"It's me. You can open the door *now*.\"",
+  "voice": "am_michael",
+  "start": 58.623,
+  "end": 60.829
+ },
+ {
+  "text": "He doesn't answer. Outside... po... po... po.",
+  "sub": "He doesn't answer. Outside... po... po... po.",
+  "voice": "af_nicole",
+  "start": 61.729,
+  "end": 65.118
+ },
+ {
+  "text": "In the morning, the salt has turned black.",
+  "sub": "In the morning, the salt has turned *black*.",
+  "voice": "af_nicole",
+  "start": 66.018,
+  "end": 69.059
+ },
+ {
+  "text": "Would you have opened the door?",
+  "sub": "Would *you* have opened the door?",
+  "voice": "af_nicole",
+  "start": 69.959,
+  "end": 71.51
+ }
+]
