@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POV: You're homeless</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; }
+  /* Fixed 1080x1920 (9:16) stage, scaled to fit the window. Text stays out of
+     TikTok's UI zones: top ~150 px, bottom ~420 px, right-hand buttons. */
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; background: #000;
+           transform-origin: 50% 50%; }
+  #stage canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+  .layer { position: absolute; inset: 0; pointer-events: none; }
+  #frost { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(170,210,255,.35) 80%, rgba(220,240,255,.6) 100%); opacity: 0; }
+  #vignette { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,.7) 100%); }
+  #flash { background: #fff; opacity: 0; }
+  #black { background: #000; opacity: 0; }
+  .red { color: #ff2a2a; } .gold { color: #ffcf4a; }
+  #title { position: absolute; top: 165px; left: 60px; right: 60px; text-align: center; color: #fff; font-size: 70px;
+           -webkit-text-stroke: 2px #000; text-shadow: 0 4px 0 #000, 0 0 16px rgba(0,0,0,.8); }
+  #hud { position: absolute; top: 275px; left: 0; right: 0; text-align: center; color: #fff; }
+  #day { font-size: 34px; letter-spacing: 4px; -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000; }
+  #day .t { color: #9fd3ff; } #day .t.cold { color: #ff3b3b; }
+  #money { font-family: "Courier New", monospace; font-weight: bold; font-size: 96px; letter-spacing: 3px;
+           -webkit-text-stroke: 2px #000; text-shadow: 0 4px 0 #000, 0 0 20px rgba(0,0,0,.6); display: inline-block; }
+  #money.zero { color: #ff2a2a; } #money.gold { color: #ffcf4a; text-shadow: 0 0 30px rgba(255,190,60,.9), 0 4px 0 #000; }
+  #clock { display: inline-block; font-family: "Courier New", monospace; font-weight: bold; font-size: 46px; color: #dfe6f2;
+           -webkit-text-stroke: 1px #000; text-shadow: 0 3px 0 #000; }
+  #clock.late { color: #ff2a2a; text-shadow: 0 0 20px rgba(255,40,40,.8), 0 3px 0 #000; }
+  #sub { position: absolute; bottom: 470px; left: 60px; right: 150px; text-align: center; color: #fff; font-size: 70px;
+         line-height: 1.15; -webkit-text-stroke: 3px #000; paint-order: stroke fill; text-shadow: 0 5px 0 #000, 0 0 20px rgba(0,0,0,.7); }
+  #sub.man { color: #ffe9a8; font-style: italic; }
+  #end { opacity: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center;
+         background: radial-gradient(ellipse at 50% 45%, rgba(40,28,0,.55), rgba(0,0,0,.92)); padding: 0 70px; }
+  #end .dram { font-size: 26px; letter-spacing: 6px; border: 3px solid #fff; padding: 6px 18px; margin-bottom: 40px; }
+  #end .q { font-size: 92px; line-height: 1.1; -webkit-text-stroke: 2px #000; }
+  #end .vote { display: flex; gap: 80px; margin-top: 50px; font-size: 64px; -webkit-text-stroke: 2px #000; }
+  #end .vote b { font-size: 92px; margin-right: 10px; }
+  #end .follow { margin-top: 70px; font-size: 44px; background: #ff2a2a; padding: 12px 30px; border-radius: 12px; }
+  #end .tease { margin-top: 26px; font-family: Arial, sans-serif; font-weight: bold; font-size: 34px; color: #c9b88f; }
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 18px;
+           background: rgba(0,0,0,.6); color: #fff; cursor: pointer; z-index: 10; font-size: 34px; text-align: center; }
+  #start b { font-size: 90px; } #start span { font-family: Arial, sans-serif; font-size: 20px; color: #bbb; }
+  body.render #start { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="frost"></div>
+  <div class="layer" id="vignette"></div>
+  <div class="layer" id="flash"></div>
+  <div id="title">POV: You're <span class="red">homeless</span></div>
+  <div id="hud">
+    <div id="day">DAY <span id="dayv">43</span> &middot; <span class="t" id="temp">-4&deg;C</span></div>
+    <div id="money">&euro;0.40</div>
+    <div><span id="clock">11:41 PM</span></div>
+  </div>
+  <div id="sub"></div>
+  <div class="layer" id="black"></div>
+  <div class="layer" id="end">
+    <div class="dram">DRAMATIZATION</div>
+    <div class="q">Would you take <span class="gold">the key</span>?</div>
+    <div class="vote"><div><b>&#10084;&#65039;</b>YES</div><div><b>&#128172;</b>NO</div></div>
+    <div class="follow">PART 2: What does the key open? Follow</div>
+    <div class="tease">Comment what you think the job is &#128071;</div>
+  </div>
+</div>
+<div id="start"><b>&#9654;</b>Click to play (with sound)<span>Press R to restart</span></div>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
