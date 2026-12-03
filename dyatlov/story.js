@@ -75,7 +75,7 @@ boot({
     // ---------- inside the tent (x 200) ----------
     const IN = new THREE.Vector3(200, 0, 0);
     box(4.4, 0.1, 2.0, '#4a3a2a', IN.x, 0, IN.z); const inW = new THREE.Group(); inW.position.copy(IN); scene.add(inW);
-    [1, -1].forEach(sg => { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.5), std('#a89a70', { side: THREE.DoubleSide })); m.position.set(0, 0.6, sg * 0.5); m.rotation.x = sg * 0.78; inW.add(m); });
+    [1, -1].forEach(sg => { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.5), std('#a89a70', { side: THREE.DoubleSide })); m.position.set(0, 0.6, sg * 0.5); m.rotation.x = -sg * 0.78; inW.add(m); });
     const lamp = new THREE.PointLight('#ffb060', 3.2, 6, 1.4); lamp.position.set(IN.x + 1.3, 0.9, IN.z - 0.2); scene.add(lamp); const lampG = glow('#ffcf80', 0.25, 0.25, 0.9); lampG.position.copy(lamp.position); scene.add(lampG);
     const inside = [0, 1, 2, 3].map(i => { const p = person({ shirt: cols[i], pants: '#2a2a32', skin: '#d8b090', h: 0.8 }); p.position.set(IN.x - 1.4 + i * 0.95, -0.25, IN.z + (i % 2 ? 0.35 : -0.35));
       p.userData.legL.rotation.x = p.userData.legR.rotation.x = -Math.PI / 2; p.rotation.y = i % 2 ? Math.PI : 0; inW.parent.add(p); return p; });
@@ -101,8 +101,8 @@ boot({
       [0, 2.0, 1.3, 7.5, 0, 0.6, 0, 46], [e(0), 1.6, 1.2, 10.5, 0, 0.8, 2, 42],                  // hook: they run out of the tent into the dark
       [s(1), -40, 14, 40, -40, 18, -90, 50], [e(1), -30, 12, 32, -20, 18, -90, 46],                // the Urals
       [s(2), 8.5, 3.2, 9.5, 0, 0.6, 0, 44], [e(2), 7, 2.8, 8, 0, 0.6, 0, 42],                          // camp on the slope
-      [s(3), 202.0, 1.0, 1.2, 200.1, 0.2, 0, 50], [e(3), 201.4, 0.95, 0.9, 200.1, 0.1, 0, 44],      // inside
-      [s(4), 200.25, 0.75, 0.25, 200.1, 0.06, 0, 40], [e(4), 200.2, 0.7, 0.18, 200.1, 0.06, 0, 34], // the newspaper
+      [s(3), 202.1, 0.9, 0.05, 199.4, 0.35, 0, 62], [e(3), 201.9, 0.85, 0.05, 199.6, 0.3, 0, 56],      // inside
+      [s(4), 200.1, 0.85, 0.06, 200.1, 0.06, 0, 56], [e(4), 200.1, 0.74, 0.05, 200.1, 0.06, 0, 50], // the newspaper
       [s(5), 3, 1.0, 7, 0, 0.6, 0, 46], [e(5), 2.2, 0.9, 5, 0, 0.6, 0, 40],                          // something happens
       [s(6), 2.5, 3.2, 6.0, 0, 0.4, 0.3, 42], [e(6), 2.0, 2.7, 5.0, 0, 0.4, 0.3, 40],                // cut from the inside
       [s(7), 0.5, 0.9, 3, 1.5, 0, 12, 52], [e(7), 2.4, 0.9, 22, 3.5, 0, 34, 52],                     // footprints downhill
