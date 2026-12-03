@@ -41,6 +41,19 @@
   #start b { font-size: 90px; }
   #start span { font-family: Arial, sans-serif; font-size: 20px; color: #bbb; }
   body.render #start { display: none; }
+  #switch { position: fixed; right: 12px; bottom: 10px; z-index: 11; font: 14px Arial, sans-serif; color: #aaa; }
+  #switch a { color: #ddd; }
+  body.render #switch { display: none; }
+  /* ---- 9:16 vertical layout (?vertical). Keeps text out of TikTok's UI zones:
+     top ~150 px, bottom ~420 px, right-hand buttons. ---- */
+  body.vertical #stage, body.vertical #stage canvas { width: 1080px; height: 1920px; }
+  body.vertical #title { top: 170px; left: 70px; right: 70px; font-size: 74px; line-height: 1.12; }
+  body.vertical #hud { top: 360px; left: 0; right: 0; text-align: center; }
+  body.vertical #bpm { font-size: 62px; }
+  body.vertical #sub { bottom: 470px; left: 60px; right: 150px; font-size: 72px; }
+  body.vertical #end .fact { font-size: 42px; max-width: 900px; }
+  body.vertical #end .q { font-size: 84px; max-width: 900px; }
+  body.vertical #end .follow { font-size: 34px; max-width: 900px; }
 </style>
 </head>
 <body>
@@ -62,6 +75,7 @@
     <div class="follow">Follow for more "What would happen if..."</div>
   </div>
 </div>
+<div id="switch"><a href="?">16:9</a> | <a href="?vertical">9:16</a></div>
 <div id="start"><b>&#9654;</b>Click to play (with sound)<span>Press R to restart</span></div>
 
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>

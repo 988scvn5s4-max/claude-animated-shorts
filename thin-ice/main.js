@@ -4,9 +4,12 @@
 import * as THREE from 'three';
 import { buildAudio, DUR } from './audio.js';
 
-const W = 1920, H = 1080;
-const RENDER_MODE = new URLSearchParams(location.search).has('render');
+const PARAMS = new URLSearchParams(location.search);
+const VERTICAL = PARAMS.has('vertical');           // ?vertical -> 1080x1920 (9:16) for TikTok/Reels/Shorts
+const W = VERTICAL ? 1080 : 1920, H = VERTICAL ? 1920 : 1080;
+const RENDER_MODE = PARAMS.has('render');
 if (RENDER_MODE) document.body.classList.add('render');
+if (VERTICAL) document.body.classList.add('vertical');
 
 // ---------- helpers ----------
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -66,7 +69,7 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(62, W / H, 0.03, 900);
+const camera = new THREE.PerspectiveCamera(VERTICAL ? 88 : 62, W / H, 0.03, 900);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 

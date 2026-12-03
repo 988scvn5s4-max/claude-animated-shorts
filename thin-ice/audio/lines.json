@@ -2,71 +2,85 @@
  {
   "text": "You step onto a frozen lake.",
   "start": 0.3,
-  "end": 1.853
+  "end": 1.929,
+  "speed": 0.95
  },
  {
   "text": "Then... crack.",
   "start": 2.203,
-  "end": 3.025
+  "end": 3.083,
+  "speed": 0.95
  },
  {
   "text": "You're under.",
   "start": 3.275,
-  "end": 3.913
+  "end": 4.036,
+  "speed": 0.95
  },
  {
   "text": "The cold slams your chest. You gasp.",
   "start": 4.463,
-  "end": 6.507
+  "end": 6.616,
+  "speed": 0.95
  },
  {
   "text": "Don't panic.",
   "start": 6.807,
-  "end": 7.564
+  "end": 7.663,
+  "speed": 0.95
  },
  {
   "text": "You have one minute to control your breathing.",
   "start": 7.764,
-  "end": 9.798
+  "end": 9.89,
+  "speed": 0.95
  },
  {
   "text": "Now turn around.",
   "start": 10.248,
-  "end": 11.199
+  "end": 11.32,
+  "speed": 0.95
  },
  {
   "text": "The ice you walked on already held you.",
   "start": 11.399,
-  "end": 13.301
+  "end": 13.393,
+  "speed": 0.95
  },
  {
   "text": "Elbows on the edge.",
   "start": 13.701,
-  "end": 14.736
+  "end": 14.862,
+  "speed": 1.05
  },
  {
   "text": "Kick your legs flat, like you're swimming.",
   "start": 14.936,
-  "end": 16.644
+  "end": 16.827,
+  "speed": 0.95
  },
  {
   "text": "Pull.",
   "start": 16.894,
-  "end": 17.376
+  "end": 17.399,
+  "speed": 0.95
  },
  {
   "text": "Don't stand up. Roll away.",
   "start": 17.726,
-  "end": 19.083
+  "end": 19.416,
+  "speed": 0.95
  },
  {
   "text": "You had ten minutes before your arms stopped working.",
   "start": 19.583,
-  "end": 22.24
+  "end": 22.139,
+  "speed": 0.95
  },
  {
   "text": "Would you have turned back?",
   "start": 22.74,
-  "end": 23.772
+  "end": 23.912,
+  "speed": 0.95
  }
 ]

@@ -7,7 +7,7 @@ The ice you walked on already held you. Elbows on the edge. Kick your legs flat,
 Pull. Don't stand up. Roll away. You had ten minutes before your arms stopped working.
 Would you have turned back?
 
-Voice in `audio/voice.mp3`: Kokoro TTS, voice `am_fenrir`, speed 0.95 (generated locally).
+Voice in `audio/voice.mp3`: Kokoro TTS, voice `am_adam` ("Adam"), each line placed at the times in `audio/lines.json` (made with `tts_fit.py`). The first voice (`am_fenrir`) is kept as `audio/voice_fenrir.mp3`.
 Line timings: `audio/lines.json`. If you replace the voice, keep it at about 24 s or adjust `SUBS`/`T` in `main.js`.
 
 ## Facts used
