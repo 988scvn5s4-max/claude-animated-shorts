@@ -20,8 +20,17 @@ export const kick = (t, t0, amp, len = 0.35) => (t < t0 || t > t0 + len) ? 0 : a
 export function track(keys, t) {
   if (t <= keys[0][0]) return keys[0].slice(1);
   for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) {
-    const a = keys[i - 1], b = keys[i], k = sss(a[0], b[0], t); return a.slice(1).map((v, j) => lerp(v, b[j + 1], k)); }
+    const a = keys[i - 1], b = keys[i], k = sss(a[0], b[0], t);
+    if (Math.hypot(a[1] - b[1], a[2] - b[2], a[3] - b[3]) > 8) return (k < 0.5 ? a : b).slice(1);   // different set: hard cut, no fly-through
+    return a.slice(1).map((v, j) => lerp(v, b[j + 1], k)); }
   return keys[keys.length - 1].slice(1);
+}
+/** camera keys from look-at targets: [[t, camX, camY, camZ, targetX, targetY, targetZ, fov], ...] -> track() keys (yaw unwrapped) */
+export function lookKeys(list) {
+  const out = list.slice().sort((a, b) => a[0] - b[0]).map(([t, cx, cy, cz, tx, ty, tz, fov]) => { const dx = tx - cx, dy = ty - cy, dz = tz - cz;
+    return [t, cx, cy, cz, Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz)), fov]; });
+  for (let i = 1; i < out.length; i++) { while (out[i][4] - out[i - 1][4] > Math.PI) out[i][4] -= 2 * Math.PI; while (out[i][4] - out[i - 1][4] < -Math.PI) out[i][4] += 2 * Math.PI; }
+  return sortKeys(out);
 }
 /** sort camera keys and drop near-duplicates so track() never sees time going backwards */
 export const sortKeys = keys => keys.slice().sort((a, b) => a[0] - b[0]).filter((k, i, arr) => i === 0 || k[0] - arr[i - 1][0] > 0.02);

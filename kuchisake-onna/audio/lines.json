@@ -1,0 +1,86 @@
+[
+ {
+  "text": "What would you say... if a stranger asked you: am I pretty?",
+  "sub": "What would you say... if a stranger asked you: am I *pretty*?",
+  "start": 0.2,
+  "end": 4.855
+ },
+ {
+  "text": "This is a legend from Japan. Kuchisake-onna. The slit-mouthed woman.",
+  "sub": "This is a legend from *Japan*. Kuchisake-onna. The *slit-mouthed woman*.",
+  "start": 5.755,
+  "end": 12.634
+ },
+ {
+  "text": "You're walking home alone. It's late. The street is empty.",
+  "sub": "You're walking home alone. It's late. The street is *empty*.",
+  "start": 13.534,
+  "end": 18.81
+ },
+ {
+  "text": "Under a flickering streetlight... a woman in a long coat. And a mask.",
+  "sub": "Under a flickering streetlight... a woman in a long coat. And a *mask*.",
+  "start": 19.61,
+  "end": 25.568
+ },
+ {
+  "text": "She steps in front of you. And she whispers...",
+  "sub": "She steps in front of you. And she *whispers*...",
+  "start": 26.468,
+  "end": 29.719
+ },
+ {
+  "text": "Am I pretty?",
+  "sub": "*Am I pretty?*",
+  "start": 30.419,
+  "end": 31.325
+ },
+ {
+  "text": "If you say no... it's over.",
+  "sub": "If you say no... it's *over*.",
+  "start": 32.325,
+  "end": 34.392
+ },
+ {
+  "text": "If you say yes... she slowly pulls down her mask.",
+  "sub": "If you say yes... she slowly pulls down her *mask*.",
+  "start": 35.192,
+  "end": 39.169
+ },
+ {
+  "text": "Her mouth is cut from ear... to ear.",
+  "sub": "Her mouth is cut from ear... to *ear*.",
+  "start": 39.969,
+  "end": 42.78
+ },
+ {
+  "text": "And she asks again. How about now?",
+  "sub": "And she asks again. *How about now?*",
+  "start": 43.68,
+  "end": 46.598
+ },
+ {
+  "text": "You can't run. She is always faster.",
+  "sub": "You can't run. She is always *faster*.",
+  "start": 47.598,
+  "end": 50.651
+ },
+ {
+  "text": "In nineteen seventy-nine, rumors spread so fast that some schools sent children home in groups.",
+  "sub": "In nineteen seventy-nine, rumors spread so fast that some schools sent children home in *groups*.",
+  "start": 51.451,
+  "end": 60.128
+ },
+ {
+  "text": "The legend says there is only one way out. Answer... so-so.",
+  "sub": "The legend says there is only one way out. Answer... *so-so*.",
+  "start": 61.028,
+  "end": 66.499
+ },
+ {
+  "text": "So... what would you answer?",
+  "sub": "So... what would *you* answer?",
+  "start": 67.399,
+  "end": 68.907
+ }
+]
