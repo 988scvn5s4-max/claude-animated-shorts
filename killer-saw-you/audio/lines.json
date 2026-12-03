@@ -3,108 +3,108 @@
   "text": "What do you do... when a killer has seen your face?",
   "sub": "What do you do... when a *killer* has seen your face?",
   "start": 0.2,
-  "end": 2.646
+  "end": 3.62
  },
  {
   "text": "Two a.m. You take the shortcut through the parking garage.",
   "sub": "Two a.m. You take the *shortcut* through the parking garage.",
-  "start": 3.346,
-  "end": 6.861
+  "start": 4.62,
+  "end": 9.54
  },
  {
   "text": "Then you hear it. A scream...",
   "sub": "Then you hear it. A *scream*...",
-  "start": 7.361,
-  "end": 8.859
+  "start": 10.34,
+  "end": 12.332
  },
  {
   "text": "then... nothing.",
   "sub": "then... *nothing*.",
-  "start": 9.259,
-  "end": 10.239
+  "start": 13.032,
+  "end": 13.961
  },
  {
   "text": "Behind a car, a man stands up.",
   "sub": "Behind a car, a man *stands up*.",
-  "start": 10.939,
-  "end": 12.89
+  "start": 14.961,
+  "end": 17.859
  },
  {
   "text": "He looks right at you.",
   "sub": "He looks *right at you*.",
-  "start": 13.29,
-  "end": 14.534
+  "start": 18.559,
+  "end": 19.843
  },
  {
   "text": "You run.",
   "sub": "You *run*.",
-  "start": 15.134,
-  "end": 15.857
+  "start": 20.743,
+  "end": 21.459
  },
  {
   "text": "Stairwell. Door. Locked.",
   "sub": "Stairwell. Door. *Locked*.",
-  "start": 16.257,
-  "end": 17.85
+  "start": 22.159,
+  "end": 24.061
  },
  {
   "text": "His footsteps. Slow. He's not even running.",
   "sub": "His footsteps. Slow. He's not even *running*.",
-  "start": 18.45,
-  "end": 20.927
+  "start": 24.961,
+  "end": 28.76
  },
  {
   "text": "Your phone... three percent.",
   "sub": "Your phone... *three percent*.",
-  "start": 21.427,
-  "end": 22.955
+  "start": 29.56,
+  "end": 31.256
  },
  {
   "text": "You slide under a car. Don't breathe.",
   "sub": "You slide *under a car*. Don't breathe.",
-  "start": 23.455,
-  "end": 25.572
+  "start": 32.056,
+  "end": 35.353
  },
  {
   "text": "His shoes stop... right next to your face.",
   "sub": "His shoes stop... *right next to your face*.",
-  "start": 26.172,
-  "end": 28.474
+  "start": 36.253,
+  "end": 39.52
  },
  {
   "text": "Then... he walks away.",
   "sub": "Then... he *walks away*.",
-  "start": 29.374,
-  "end": 30.665
+  "start": 40.72,
+  "end": 41.968
  },
  {
   "text": "You wait. Ten seconds. Twenty.",
   "sub": "You wait. *Ten* seconds. *Twenty*.",
-  "start": 31.165,
-  "end": 33.014
+  "start": 42.768,
+  "end": 45.568
  },
  {
   "text": "You crawl out. Your phone lights up.",
   "sub": "You crawl out. Your phone *lights up*.",
-  "start": 33.614,
-  "end": 35.496
+  "start": 46.468,
+  "end": 49.268
  },
  {
   "text": "One message. Unknown number.",
   "sub": "One message. *Unknown number*.",
-  "start": 35.896,
-  "end": 37.753
+  "start": 49.968,
+  "end": 52.464
  },
  {
   "text": "I saw you.",
   "sub": "*I saw you.*",
-  "start": 38.353,
-  "end": 39.234
+  "start": 53.364,
+  "end": 54.232
  },
  {
   "text": "What would you do now?",
   "sub": "What would *you* do now?",
-  "start": 40.034,
-  "end": 41.225
+  "start": 55.332,
+  "end": 56.559
  }
 ]

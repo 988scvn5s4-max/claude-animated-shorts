@@ -1,9 +1,9 @@
-# Kokoro "Adam" narration from a spec [[text_with_*keywords*, pause_after], ...] -> wav + lines.json (start/end/text/sub)
+# Kokoro narration (default voice: af_nicole) from a spec [[text_with_*keywords*, pause_after], ...] -> wav + lines.json (start/end/text/sub)
 import json, re, sys, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 k = Kokoro("/tmp/claude-0/kokoro/kokoro-v1.0.onnx", "/tmp/claude-0/kokoro/voices-v1.0.bin")
 spec, out = json.load(open(sys.argv[1])), sys.argv[2]
-voice, speed = (sys.argv[3] if len(sys.argv) > 3 else "am_adam"), float(sys.argv[4] if len(sys.argv) > 4 else 0.9)
+voice, speed = (sys.argv[3] if len(sys.argv) > 3 else "af_nicole"), float(sys.argv[4] if len(sys.argv) > 4 else 1.0)
 sr = 24000; t = 0.2; chunks = [np.zeros(int(sr * t), np.float32)]; meta = []
 for sub, pause in spec:
     text = sub.replace("*", "")

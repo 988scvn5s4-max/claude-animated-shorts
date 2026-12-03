@@ -9,3 +9,7 @@ Shared engine for the 9:16 POV horror/true-story shorts.
 - `tts/` – Kokoro TTS helper (`tts_spec.py`), spec files for each video.
 
 Note: `box()` only adds to a parent if one is passed; stories wrap it so it defaults to the scene.
+
+## Voice
+
+Default narrator from now on: Kokoro **af_nicole** (speed 1.0, +0.3 s extra pause per line -> calm, story-telling pace). Old Adam tracks are kept as `audio/voice_adam.mp3` / `lines_adam.json`.
