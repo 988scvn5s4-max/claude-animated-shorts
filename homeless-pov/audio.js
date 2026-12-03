@@ -1,5 +1,7 @@
 // Sound design, synthesized with Web Audio (no sample files). Works live (AudioContext) and offline (MP4 render).
-export const DUR = 46.0;
+// SLOW stretches every scene time (seconds below are written at the original pace)
+export const SLOW = 1.2;
+export const DUR = 46.0 * SLOW;
 
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
   t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -10,7 +12,7 @@ function noiseBuffer(ctx, seconds, brown = false) {
 }
 
 export function buildAudio(ctx, dest, voiceBuf, t0) {
-  const at = s => t0 + s;
+  const at = s => t0 + s * SLOW;
   const master = ctx.createDynamicsCompressor();
   master.threshold.value = -14; master.ratio.value = 4; master.attack.value = 0.005; master.release.value = 0.2;
   master.connect(dest);

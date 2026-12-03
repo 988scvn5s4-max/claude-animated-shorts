@@ -1,4 +1,4 @@
-# POV: You're homeless (9:16, 46 s)
+# POV: You're homeless (9:16, 55 s)
 
 ## Narration (Adam = narrator, George = the stranger)
 NARRATOR: What would you say if a stranger offered you everything?
@@ -15,7 +15,7 @@ NARRATOR: You ask him what the job is.
 STRANGER: You'll find out at midnight.
 NARRATOR: It's eleven fifty-nine. Would you take it?
 
-Voices: Kokoro TTS `am_adam` (narrator) and `bm_george` (stranger), made with `audio/tts_multi.py audio/hl_lines.json`.
+Voices: Kokoro TTS `am_adam` (narrator, speed 0.92) and `bm_george` (stranger, speed 0.82). Slowed version made with `audio/tts_slow.py audio/lines_fast.json 1.2` (every line placed at its original time x 1.2); the scene is stretched by `SLOW = 1.2` in `audio.js`.
 
 ## On screen
 - Counters: money €0.40 -> €0.00 (coin lost) -> scrambling gold (key); clock 11:41 PM -> 11:59 PM (cliffhanger at midnight).

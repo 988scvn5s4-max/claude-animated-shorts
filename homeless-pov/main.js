@@ -1,7 +1,7 @@
 // "POV: You're homeless" — 9:16 first-person Three.js short.
 // Everything is a pure function of time t (seconds): plays live, or renders frame by frame (?render=1, render.mjs).
 import * as THREE from 'three';
-import { buildAudio, DUR } from './audio.js';
+import { buildAudio, DUR, SLOW } from './audio.js';
 
 const W = 1080, H = 1920;
 const RENDER_MODE = new URLSearchParams(location.search).has('render');
@@ -264,7 +264,8 @@ let lastSub = null, lastMoney = null, lastClock = null; const clockEl = $('clock
 
 // ---------- frame ----------
 const M4 = new THREE.Matrix4(), V = new THREE.Vector3();
-export function renderAt(tIn) {
+export function renderAt(tReal) {
+  const tIn = tReal / SLOW; // everything below is timed at the original pace and played SLOW times slower
   const t = clamp(tIn, 0, T.freeze);   // scene freezes on the last frame behind the end card
   const tt = clamp(tIn, 0, DUR);
 

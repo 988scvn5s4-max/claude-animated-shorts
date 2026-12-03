@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'out'); fs.mkdirSync(OUT, { recursive: true });
-const FPS = 30, DUR = 46.0;
+const FPS = 30, DUR = 46.0 * 1.2; // keep in sync with SLOW in audio.js
 const VERT = process.argv.includes('--vertical');
 const NAME = VERT ? 'homeless-pov' : 'homeless-pov';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.json': 'application/json' };

@@ -2,139 +2,162 @@
  {
   "voice": "am_adam",
   "text": "What would you say if a stranger offered you everything?",
-  "start": 0.15,
-  "end": 2.486
+  "start": 0.18,
+  "end": 2.81,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Day forty-three on the street.",
-  "start": 2.766,
-  "end": 4.208
+  "start": 3.319,
+  "end": 4.945,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Minus four degrees. You can't feel your fingers anymore.",
-  "start": 4.378,
-  "end": 7.107
+  "start": 5.254,
+  "end": 8.432,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Hundreds of people walk past. Nobody looks.",
-  "start": 7.387,
-  "end": 9.717
+  "start": 8.864,
+  "end": 11.65,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Then a woman stops right in front of you.",
-  "start": 9.997,
-  "end": 11.679
+  "start": 11.996,
+  "end": 14.054,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "You look up...",
-  "start": 11.889,
-  "end": 12.553
+  "start": 14.267,
+  "end": 15.049,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "She's just checking her phone.",
-  "start": 12.763,
-  "end": 13.997
+  "start": 15.316,
+  "end": 16.811,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "You haven't eaten in three days.",
-  "start": 14.317,
-  "end": 15.74
+  "start": 17.18,
+  "end": 18.88,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Someone kicks your cup.",
-  "start": 15.98,
-  "end": 17.013
+  "start": 19.176,
+  "end": 20.442,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Your last coin rolls into the drain.",
-  "start": 17.183,
-  "end": 18.909
+  "start": 20.62,
+  "end": 22.672,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "You close your eyes.",
-  "start": 19.299,
-  "end": 20.329
+  "start": 23.159,
+  "end": 24.407,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Footsteps. Someone stops.",
-  "start": 20.819,
-  "end": 22.189
+  "start": 24.983,
+  "end": 26.493,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Black shoes. Expensive coat.",
-  "start": 22.469,
-  "end": 24.103
+  "start": 26.963,
+  "end": 28.739,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Then he says your name.",
-  "start": 24.343,
-  "end": 25.393
+  "start": 29.212,
+  "end": 30.413,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Nobody out here knows your name.",
-  "start": 25.563,
-  "end": 27.148
+  "start": 30.676,
+  "end": 32.427,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "He opens his wallet.",
-  "start": 27.498,
-  "end": 28.673
+  "start": 32.998,
+  "end": 34.31,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "No money. Just a golden key.",
-  "start": 28.883,
-  "end": 30.491
+  "start": 34.66,
+  "end": 36.497,
+  "speed": 0.92
  },
  {
   "voice": "bm_george",
   "text": "One night. One job. No questions.",
-  "start": 30.881,
-  "end": 33.55
+  "start": 37.057,
+  "end": 40.215,
+  "speed": 0.82
  },
  {
   "voice": "bm_george",
   "text": "Do it, and you will never sleep out here again.",
-  "start": 33.83,
-  "end": 36.401
+  "start": 40.596,
+  "end": 43.769,
+  "speed": 0.82
  },
  {
   "voice": "am_adam",
   "text": "You ask him what the job is.",
-  "start": 36.751,
-  "end": 38.188
+  "start": 44.101,
+  "end": 45.73,
+  "speed": 0.92
  },
  {
   "voice": "bm_george",
   "text": "You'll find out at midnight.",
-  "start": 38.468,
-  "end": 40.376
+  "start": 46.162,
+  "end": 48.347,
+  "speed": 0.82
  },
  {
   "voice": "am_adam",
   "text": "It's eleven fifty-nine.",
-  "start": 40.796,
-  "end": 42.157
+  "start": 48.955,
+  "end": 50.504,
+  "speed": 0.92
  },
  {
   "voice": "am_adam",
   "text": "Would you take it?",
-  "start": 42.507,
-  "end": 43.372
+  "start": 51.008,
+  "end": 51.994,
+  "speed": 0.92
  }
 ]
