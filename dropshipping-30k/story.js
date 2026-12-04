@@ -13,7 +13,9 @@ boot({
     <div class="follow">Follow for part 2: how to find the product</div>`,
   exposure: 1.05,
   build(ctx) {
-    const { scene, camera, ui, s, e, END } = ctx;
+    const { scene, camera, ui, END } = ctx;
+    // line 1 (PC / Wi-Fi / websites) was inserted after the hook: s(i)/e(i) keep the old numbering
+    const s = i => ctx.s(i ? i + 1 : 0), e = i => ctx.e(i ? i + 1 : 0), S1 = ctx.s(1), E1 = ctx.e(1);
     const box = (w, h, d, m, x, y, z, p) => _box(w, h, d, m, x, y, z, p ?? scene);
     const BG = new THREE.Color('#0a0f1c'); scene.background = BG.clone(); scene.fog = new THREE.Fog(BG.clone(), 18, 70);
     const hemi = new THREE.HemisphereLight('#dfe8ff', '#1a2030', 0.85); scene.add(hemi);
@@ -171,9 +173,29 @@ boot({
       const m = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.36), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })); scene.add(m); return m; });
     const hLight = new THREE.SpotLight('#ffffff', 25, 12, 0.6, 0.5, 1.2); hLight.position.set(H + 2, 6, 5); hLight.target.position.set(H, 2, 0); scene.add(hLight, hLight.target);
 
+    // ---------- A2: all you need (x 900) ----------
+    const X = 900;
+    box(2.4, 0.08, 1.1, '#c8a878', X, 0.78, -0.2); [[-1.1, -0.45], [1.1, -0.45], [-1.1, 0.45], [1.1, 0.45]].forEach(([x, z]) => box(0.06, 0.76, 0.06, '#3a3030', X + x, 0.38, -0.2 + z));
+    const pcGrp = new THREE.Group(); pcGrp.position.set(X, 0.82, -0.45); scene.add(pcGrp);
+    box(1.5, 0.92, 0.06, std('#14161c', { metalness: 0.5, roughness: 0.3 }), 0, 0.78, 0, pcGrp); box(0.1, 0.32, 0.06, '#2a2d36', 0, 0.16, -0.04, pcGrp); box(0.5, 0.03, 0.3, '#2a2d36', 0, 0.015, -0.04, pcGrp);
+    const pcScr = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 0.84), new THREE.MeshBasicMaterial({ map: canvasTex(568, 336, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1d3a5c'); gr.addColorStop(1, '#3a1d5c'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f2f4f8'; g.fillRect(60, 40, w - 120, h - 80); g.fillStyle = '#d8dce4'; g.fillRect(60, 40, w - 120, 30); ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(80 + i * 22, 55, 7, 0, 7); g.fill(); });
+      g.fillStyle = '#111'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText('Your store', w / 2, 140); g.fillStyle = '#2fd66a'; g.fillRect(w / 2 - 90, 190, 180, 44); g.fillStyle = '#fff'; g.font = 'bold 22px Arial'; g.fillText('SELL ONLINE', w / 2, 220); }) }));
+    pcScr.position.set(0, 0.78, 0.032); pcGrp.add(pcScr);
+    box(0.9, 0.03, 0.3, '#d8dce4', X - 0.1, 0.84, 0.15); box(0.12, 0.03, 0.18, '#d8dce4', X + 0.6, 0.84, 0.2);
+    const wifi = new THREE.Group(); wifi.position.set(X + 0.6, 1.9, 0.2); scene.add(wifi);
+    const wM = new THREE.MeshBasicMaterial({ color: G }); [0.16, 0.3, 0.44].forEach(rr => { const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.035, 8, 32, Math.PI / 2), wM); a.rotation.z = Math.PI / 4; wifi.add(a); });
+    const wDot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 12), wM); wifi.add(wDot); const wGlow = glow(G, 1.4, 1.4, 0.35); wGlow.position.z = -0.05; wifi.add(wGlow);
+    const winT = (title, body, col) => cardT(360, 240, (g, W, Hh) => { rrect(g, 4, 4, W - 8, Hh - 8, 18, '#f2f4f8'); g.fillStyle = '#d8dce4'; g.fillRect(4, 4, W - 8, 34); ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(26 + i * 20, 21, 6, 0, 7); g.fill(); });
+      g.fillStyle = col; g.fillRect(30, 70, W - 60, 70); g.fillStyle = '#fff'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(title, W / 2, 106); g.fillStyle = '#333'; g.font = 'bold 26px Arial'; g.fillText(body, W / 2, 185); });
+    const wins = [['STORE', 'build your shop', '#2fa0ff'], ['SUPPLIER', 'find products', '#ff9a3a'], ['VIDEOS', 'get customers', '#ff3a6a']].map(([a, b, c], i) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.47), new THREE.MeshBasicMaterial({ map: winT(a, b, c), transparent: true, depthWrite: false })); m.position.set(X - 0.74 + i * 0.74, 2.52 - (i % 2) * 0.1, 0.3 + i * 0.02); scene.add(m); return m; });
+    const xLight = new THREE.SpotLight('#ffffff', 30, 12, 0.7, 0.5, 1.2); xLight.position.set(X + 1.5, 5, 4); xLight.target.position.set(X, 1.2, 0); scene.add(xLight, xLight.target);
+
     // ---------- camera ----------
     const CAM = lookKeys([
       [0, 2.4, 1.6, 8.8, 0, 1.0, 0, 46], [s(0) + 3.2, 1.0, 1.5, 8.2, 0, 1.0, 0, 46], [e(0), -1.4, 1.6, 8.6, 0, 1.0, 0, 46],
+      [S1, X + 0.6, 1.9, 6.0, X, 1.85, 0, 46], [E1, X - 0.2, 1.9, 5.4, X, 1.85, 0, 46],                                     // all you need
       [s(1), B + 0.6, 10, 28, B + 0.6, 0.2, 0, 50], [e(1), B + 0.6, 9, 25, B + 0.6, 0.2, 0, 50],                                                      // diorama
       [s(2), B - 2.5, 3.5, 11, B - 2.5, 1.0, 0, 46], [s(2) + 2.8, B + 2.8, 3.6, 11, B + 2.8, 1.0, 0, 46], [e(2), B, 5, 15, B, 1.0, 0, 50],   // the flow
       [s(3), P + 2.0, 2.0, 6.8, P, 1.9, 0, 44], [e(3), P + 1.0, 2.0, 6.5, P, 1.9, 0, 44],                                   // product
@@ -246,19 +268,24 @@ boot({
       quitLine.visible = lQuit.visible = t > s(16) + 1.5; quitter.position.set(Q - 2.4 + 13.5 * 0.165 + 0.3 + 1.2 * ss(s(16) + 1.8, END, t), 0, 0.9 + 1.5 * ss(s(16) + 1.8, END, t)); quitter.rotation.y = t > s(16) + 1.8 ? 0.6 : 0; walkPose(quitter, t * 5, t > s(16) + 1.8 ? 0.6 : 0);
       // H: comments float up
       cmts.forEach((m, i) => { const t0 = s(17) + 0.3 + i * 0.75; const k = ss(t0, t0 + 0.4, t); m.visible = t > t0; m.position.set(H + (i % 2 ? 0.15 : -0.15), 2.35 - i * 0.42, 0.12 + i * 0.01); m.scale.setScalar(0.7 + 0.3 * k); m.material.opacity = k; });
+      // A2: PC, Wi-Fi, websites
+      const kPC = ss(S1 + 1.0, S1 + 1.4, t), kW = ss(S1 + 1.7, S1 + 2.1, t);
+      pcScr.material.color.setScalar(0.25 + 0.75 * kPC); wifi.scale.setScalar(0.001 + 0.75 * kW * (1 + 0.06 * Math.sin(t * 6))); wGlow.material.opacity = 0.35 * kW;
+      wins.forEach((m, i) => { const k = ss(S1 + 2.4 + i * 0.25, S1 + 2.75 + i * 0.25, t); m.visible = k > 0; m.scale.setScalar(0.6 + 0.4 * k); m.material.opacity = k; });
       // HUD
       const rev = Math.round(lerp(1050, 31500, month) / 50) * 50;
-      const Hd = [['FROM ONE PRODUCT', 'IS IT REAL?', 'green'], ['ORGANIC DROPSHIPPING', 'NO STOCK · NO ADS'], ['YOU KEEP', 'THE DIFFERENCE', 'green'], ['STEP 1', 'THE PRODUCT'], ['PER SALE', t > s(4) + 2.2 ? '$35 − $12' : '$12', 'green'],
+      const Hd = [['THIS IS HOW', 'EVERYONE CAN DO IT', 'green'], ['ORGANIC DROPSHIPPING', 'NO STOCK NEEDED'], ['YOU KEEP', 'THE DIFFERENCE', 'green'], ['STEP 1', 'THE PRODUCT'], ['PER SALE', t > s(4) + 2.2 ? '$35 − $12' : '$12', 'green'],
         ['STEP 2', 'THE STORE'], ['STEP 3', 'CONTENT', 'green'], ['VIDEOS PER DAY', '3–5'], ['VIEWS', t > s(8) + 2.6 ? ['3.2K', '48K', '310K', '890K', '2.1M'][vk] : '~300', 'green'], ['ORDERS PER DAY', String(Math.round(lerp(0, 30, day1))), 'green'],
         ['REVENUE', t < s(10) + 0.6 ? '$1,050 / DAY' : '$' + rev.toLocaleString('en-US'), 'green'], ['REVENUE ≠ PROFIT', 'CAREFUL', 'red'], ['YOU KEEP PER ORDER', t > s(12) + 5.4 ? '$20' : '$35', 'green'], ['PROFIT / MONTH', '≈ $18,000', 'green'],
         ['SHIPPING', 'THE SUPPLIER'], ['THE REAL SKILL', 'VIDEOS'], ['MOST PEOPLE QUIT', 'AFTER 2 WEEKS', 'red'], ['YOUR TURN', 'WOULD YOU TRY IT?', 'green']];
-      let li = 0; for (let i = 0; i < Hd.length; i++) if (t >= s(i) - 0.05) li = i; ui.label(Hd[li][0]); ui.counter(Hd[li][1], Hd[li][2] || '');
-      ui.pop(1 + 0.25 * [s(1), s(2) + 4.3, s(3), s(4) + 2.2, s(5), s(6), s(8) + 3, s(9), s(10) + 6.5, s(11), s(12) + 5.4, s(13) + 2.5, s(16) + 1.5].reduce((m, c) => Math.max(m, t >= c ? Math.exp(-(t - c) * 6) : 0), 0));
+      let li = 0; for (let i = 0; i < Hd.length; i++) if (t >= s(i) - 0.05) li = i; if (t >= S1 - 0.05 && t < s(1) - 0.05) { ui.label('ALL YOU NEED'); ui.counter(t < S1 + 1.7 ? 'A PC' : t < S1 + 2.4 ? 'WI-FI' : 'THE RIGHT WEBSITES', 'green'); } else { ui.label(Hd[li][0]); ui.counter(Hd[li][1], Hd[li][2] || ''); }
+      ui.pop(1 + 0.25 * [S1, S1 + 1.0, S1 + 1.7, S1 + 2.4, s(1), s(2) + 4.3, s(3), s(4) + 2.2, s(5), s(6), s(8) + 3, s(9), s(10) + 6.5, s(11), s(12) + 5.4, s(13) + 2.5, s(16) + 1.5].reduce((m, c) => Math.max(m, t >= c ? Math.exp(-(t - c) * 6) : 0), 0));
       ui.set('redflash', Math.max(...[s(11) + 0.2, s(16) + 1.5].map(c => t >= c ? 0.18 * Math.exp(-(t - c) * 3.5) : 0)));
-      ui.set('flash', Math.max(...[s(1), s(3), s(5), s(6), s(9), s(11), s(12), s(13), s(14), s(15), s(16), s(17)].map(c => t >= c && t < c + 0.18 ? 0.25 * (1 - (t - c) / 0.18) : 0)));
+      ui.set('flash', Math.max(...[S1, s(1), s(3), s(5), s(6), s(9), s(11), s(12), s(13), s(14), s(15), s(16), s(17)].map(c => t >= c && t < c + 0.18 ? 0.25 * (1 - (t - c) / 0.18) : 0)));
     };
   },
-  sfx(S, { s, e, END }) {
+  sfx(S, { s: s0, e: e0, END }) {
+    const s = i => s0(i ? i + 1 : 0), e = i => e0(i ? i + 1 : 0), S1 = s0(1);
     // light, modern bed under the voice: soft chords + a quiet beat
     const ch = [[110, 138.6, 164.8], [98, 123.5, 146.8], [87.3, 110, 130.8], [98, 123.5, 146.8]];
     for (let t = 0, i = 0; t < END; t += 4, i++) S.pad(ch[i % 4], t, Math.min(t + 4.2, END), 0.022, { type: 'triangle', lp: 900 });
@@ -267,7 +294,8 @@ boot({
     for (let i = 0; i < 7; i++) ding(0.5 + i * 0.85); ding(s(2) + 1.9); ding(s(2) + 4.3); ding(s(4) + 2.2); for (let i = 0; i < 5; i++) ding(s(8) + 2.8 + i * 0.4);
     const cash = t => { S.noise(t, t + 0.06, { type: 'highpass', freq: 3000, gain: 0.06 }); S.tone(t + 0.05, 0.4, 2093, 2093, { type: 'sine', gain: 0.03 }); };
     cash(s(10) + 6.5); cash(s(12) + 5.4); cash(s(13) + 2.5);
-    [s(1), s(3), s(5), s(6), s(9), s(12), s(14), s(15), s(17)].forEach(t => S.noise(t - 0.25, t + 0.15, { type: 'bandpass', freq: 900, sweepTo: 2400, q: 0.7, gain: 0.05, attack: 0.15, release: 0.15 }));
+    [S1 + 1.0, S1 + 1.7].forEach(ding); [0, 1, 2].forEach(i => S.tone(S1 + 2.4 + i * 0.25, 0.08, 900 + i * 300, 900 + i * 300, { type: 'triangle', gain: 0.03 }));
+    [S1, s(1), s(3), s(5), s(6), s(9), s(12), s(14), s(15), s(17)].forEach(t => S.noise(t - 0.25, t + 0.15, { type: 'bandpass', freq: 900, sweepTo: 2400, q: 0.7, gain: 0.05, attack: 0.15, release: 0.15 }));
     S.hit(s(11) + 0.2, 0.35); S.hit(s(16) + 1.5, 0.3);
   },
 });
