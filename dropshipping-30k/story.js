@@ -4,6 +4,7 @@ import { addFace, setFace } from '../shorts-lib/faces.js';
 
 const G = '#6dff9e';
 boot({
+  subs: false,
   title: 'Your first <span style="color:#6dff9e">$30K</span> month',
   endHTML: `<div class="tag">ORGANIC DROPSHIPPING</div>
     <div class="q">Would <span style="color:#6dff9e">you</span> try it?</div>
