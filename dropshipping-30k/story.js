@@ -224,6 +224,7 @@ boot({
       thumbs.forEach((m, i) => { const t0 = s(7) + 0.5 + i * 0.4; m.visible = t > t0 || t > s(9); m.scale.setScalar(t > s(9) ? 1 : 0.7 + 0.3 * ss(t0, t0 + 0.2, t)); });
       const vk = Math.floor(lerp(0, 4.99, ss(s(8) + 2.6, s(8) + 4.6, t))); thumbs[5].material.map = viralSteps[t > s(8) + 2.6 ? vk : 0]; vGlow.material.opacity = t > s(8) + 3 ? 0.5 + 0.2 * Math.sin(t * 5) : 0;
       plat.forEach(m => m.visible = false);
+      [lblC, lblS, lblW].forEach(m => m.visible = t < s(14));
       // F: orders
       const day1 = ss(s(9) + 0.6, e(9), t), month = ss(s(10) + 0.6, s(10) + 6.5, t);
       for (let d = 0; d < 30; d++) for (let i = 0; i < 30; i++) { const j = d * 30 + i, p = obPos[j]; let k;
