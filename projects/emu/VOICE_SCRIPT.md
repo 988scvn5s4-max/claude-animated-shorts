@@ -1,6 +1,6 @@
 # The Emu War – voice script (English)
 
-The video currently uses a local placeholder voice (Kokoro TTS, `am_michael`, speed 1.28).
+The video uses the narration "Andrew" (voicertool.com, en-US-AndrewNeural), cut into phrases and placed on the picture by `voice/seg.py` + `voice/place.py` (6-16 % tempo, key words on their picture events). The earlier placeholder was Kokoro `am_michael`.
 To swap in your own recording: read the 18 lines below in **one** take, calm, documentary tone with a dry, deadpan
 delivery on the punchlines ("And lost." / "Unluckily, they don't need to." / "Undefeated.").
 Total length about 67 s. Each line should land roughly in its time slot; small differences get re-timed.
