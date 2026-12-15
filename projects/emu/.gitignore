@@ -4,3 +4,4 @@ audio/_cache/
 audio/*.wav
 voice/*.wav
 __pycache__/
+deliver/
