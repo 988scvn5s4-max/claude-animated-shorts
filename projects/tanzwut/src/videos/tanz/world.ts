@@ -200,7 +200,8 @@ export class World {
     const e = K.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
     su.e.value.set(e[1], e[2], e[3], e[4]);
     this.sky.position.copy(cam.position);
-    untone(L.fog, this.fog.color); this.fog.near = L.fogNear; this.fog.far = L.fogFar;
+    const fogK = id === 1 ? 2.6 : id === 35 && t > 72 ? 1.8 : 1;
+    untone(L.fog, this.fog.color); this.fog.near = L.fogNear * fogK; this.fog.far = L.fogFar * fogK;
     scene.fog = this.fog; scene.background = null;
     const showSun = s.light === "golden" || !!s.sun;
     this.sunDisc.visible = this.sunHalo.visible = showSun;

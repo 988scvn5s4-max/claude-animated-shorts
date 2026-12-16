@@ -275,8 +275,8 @@ export const meadowTex = () => ctex("meadowMed", 1024, 1024, (g) => {
 // ---------------- the cathedral (west front, single north spire) ----------------
 const ROSE = "#c98a7a"; // Vosges sandstone, pink
 /** west front facade texture: three gabled portals, the rose window, "harp-string" tracery, statues in niches */
-const westTex = () => ctex("westFront", 1024, 2048, (g) => {
-  const r = rng(5);
+const westTex = () => ctex("westFront", 2048, 4096, (g) => {
+  const r = rng(5); g.scale(2, 2);
   const W = 1024, H = 2048; // 48 m x 66 m-ish
   g.fillStyle = ROSE; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 60; i++) blot(g, U(r, 0, W), U(r, 0, H), U(r, 30, 140), r() > 0.5 ? "240,190,170" : "120,70,70", 0.15);
@@ -554,9 +554,10 @@ export const terrain = (root: THREE.Object3D, cx: number, cz: number) => {
   const rgeo = new THREE.BufferGeometry(); rgeo.setAttribute("position", new THREE.Float32BufferAttribute(rg, 3)); rgeo.setAttribute("uv", new THREE.Float32BufferAttribute(ru, 2)); rgeo.computeVertexNormals();
   const rm = new THREE.Mesh(rgeo, lam("dirtMed", () => ({ map: dirtTex() }))); rm.position.set(cx, 0, cz); rm.receiveShadow = true; root.add(rm);
   const b = new Batch(), r = rng(404);
+  const clear: [number, number, number][] = [[22, -80, 16], [-24, -30, 12], [-6, -110, 8]];
   for (let i = 0; i < 900; i++) {
     const x = U(r, -330, 330), z = U(r, -330, 330);
-    if (Math.abs(x - roadX(z)) < 6 || Math.hypot(x, z) < 22) continue;
+    if (Math.abs(x - roadX(z)) < 6 || Math.hypot(x, z) < 22 || clear.some(([a, b2, rr]) => Math.hypot(x - a, z - b2) < rr)) continue;
     const y = hillY(x, z), dense = Math.abs(x) > 40 || z < -150 || z > 60;
     if (!dense && r() > 0.25) continue;
     fir(b, cx + x, y - 0.3, cz + z, U(r, 9, 16), i * 7 + 1);

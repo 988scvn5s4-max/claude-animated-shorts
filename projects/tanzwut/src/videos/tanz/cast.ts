@@ -355,7 +355,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 11: {
       const sub = t < 23.87 - LEAD ? 0 : t < 25.18 - LEAD ? 1 : t < 26.15 - LEAD ? 2 : 3;
-      if (sub === 0) crowd(out, cam, t, 220, 0, -4, 17, 16, 200, { keep: onSquare });
+      if (sub === 0) crowd(out, cam, t, 220, 0, -4, 17, 16, 200, { keep: onSquare, near: 3.2 });
       if (sub === 1) {
         dancer(out, cam, 333, -0.6, -1.2, t, { energy: 1, pose: "up", expr: "pained", o: folk(333), okey: "heat" });
         crowd(out, cam, t, 140, 0, -8, 17, 13, 200, { keep: (x, z) => onSquare(x, z) && z < -3 });
@@ -389,8 +389,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 16: { // a councillor unlocks the guild hall; the doors swing open; dancers drift toward it
-      P(out, cam, { i: 90, o: COUNCIL[0], okey: "cnc0" }, 19.2, 0.6, -8.4, { mode: "stand", hold: t < 35.3 ? "keys" : null, wave: t > 35.6 ? Math.sin(t * 6) * 0.5 : undefined, expr: "stern", facing: 1 });
-      P(out, cam, { i: 91, o: COUNCIL[1], okey: "cnc1" }, 17.8, 0, -6.2, { mode: "stand", expr: "nervous", facing: 1 });
+      P(out, cam, { i: 90, o: COUNCIL[0], okey: "cnc0" }, 19.3, 0.6, -6.3, { mode: "stand", hold: t < 35.3 ? "keys" : null, wave: t > 35.6 ? Math.sin(t * 6) * 0.5 : undefined, expr: "stern", facing: 1 });
+      P(out, cam, { i: 91, o: COUNCIL[1], okey: "cnc1" }, 17.4, 0, -6.9, { mode: "stand", expr: "nervous", facing: 1 });
       crowd(out, cam, t, 60, 12, -10, 6, 7, 700, { keep: (x, z) => x < 18.5 && x > 4 });
       break;
     }
@@ -415,8 +415,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       band(out, cam, t);
       if (id === 21) {
         const ph = (t * 1.6) % 1, fl = smooth((t - 42.6) / 0.4);
-        P(out, cam, { i: 720, o: PRO_M, okey: "proM" }, STAGE[0] - 0.9, STAGE_H + 0.06 * Math.abs(Math.sin(Math.PI * 2 * ph)), STAGE[2] - 0.4, { mode: "dance", phase: ph, energy: fl, pose: "hips", expr: "grin", facing: 1 });
-        P(out, cam, { i: 721, o: PRO_W, okey: "proW" }, STAGE[0] + 0.9, STAGE_H + 0.06 * Math.abs(Math.sin(Math.PI * 2 * (ph + 0.5))), STAGE[2] - 0.4, { mode: "dance", phase: (ph + 0.5) % 1, energy: fl, pose: "up", expr: "grin", facing: -1 });
+        P(out, cam, { i: 720, o: PRO_M, okey: "proM" }, STAGE[0] - 0.9, STAGE_H + 0.06 * Math.abs(Math.sin(Math.PI * 2 * ph)), STAGE[2] + 2.2, { mode: "dance", phase: ph, energy: fl, pose: "hips", expr: "grin", facing: 1 });
+        P(out, cam, { i: 721, o: PRO_W, okey: "proW" }, STAGE[0] + 0.9, STAGE_H + 0.06 * Math.abs(Math.sin(Math.PI * 2 * (ph + 0.5))), STAGE[2] + 2.2, { mode: "dance", phase: (ph + 0.5) % 1, energy: fl, pose: "up", expr: "grin", facing: -1 });
       }
       crowd(out, cam, t, 160, 6, 2, 14, 6, 1000, { keep: (x, z) => onSquare(x, z) && z > -2.2 });
       break;
@@ -435,7 +435,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       else {
         const u = clamp01((t - tc) / 0.25);
         P(out, cam, { i: 1201, o: folk(1203), okey: "col" }, -2, 0, 2, { mode: u < 1 ? "dance" : "fall", energy: 0.3, expr: "dazed" }, {});
-        dust(out, t, tc, 0.7, -2, 0.1, 2.2, 1.2, 3);
+        dust(out, t, tc, 0.6, -2, 0.05, 1.7, 0.6, 3);
         const st = (t * 0.9) % 1;
         out.fx.push({ key: `stars${q(st, 24)}`, cw: 420, ch: 210, draw: (p) => fxStars(p, q(st, 24)), x: -2.2, y: 0.85, z: 2, w: 0.7, h: 0.35 });
       }
@@ -511,12 +511,12 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 33: { // poisoned bread: the baker eyes a loaf; a rye ear with black ergot spurs in the foreground
       P(out, cam, { i: 40, o: BAKER, okey: "baker" }, STALL[0] - 0.9, 0, STALL[2] + 0.1, { mode: "stand", hold: "bread", expr: "nervous", facing: 1, look: 0.3, headTilt: 6 });
-      out.fx.push({ key: "rye", cw: 300, ch: 600, draw: fxRye, x: STALL[0] + 0.25, y: 1.22, z: STALL[2] + 0.55, w: 0.16, h: 0.32, rot: -0.35 });
+      out.fx.push({ key: "rye", cw: 300, ch: 600, draw: fxRye, x: STALL[0] + 0.5, y: 1.25, z: STALL[2] + 0.15, w: 0.16, h: 0.32, rot: -0.35 });
       crowd(out, cam, t, 30, -8, 2, 6, 8, 1800, { keep: onSquare, energy: 0.6 });
       break;
     }
     case 34: { // a city at its breaking point: tired people by the well, the empty stall
-      const sit: [number, number, number][] = [[-9.4, 7.0, 1850], [-7.0, 7.2, 1851], [-8.2, 9.3, 1852], [-10.5, 9.0, 1853]];
+      const sit: [number, number, number][] = [[-6.2, 9.7, 1850], [-9.9, 10.1, 1851], [-6.0, 7.0, 1852], [-10.3, 7.3, 1853]];
       for (const [x, z, i] of sit) P(out, cam, { i, o: folk(i), okey: `br${i}` }, x, 0, z, { mode: "sit", expr: i % 2 ? "weary" : "pained", facing: 0 });
       P(out, cam, { i: 1854, o: folk(1854), okey: "br1854" }, STALL2[0] + 1.2, 0, STALL2[2] + 1.0, { mode: "stand", expr: "weary", facing: -1 });
       break;

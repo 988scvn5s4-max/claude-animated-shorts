@@ -545,7 +545,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 };
 
 /** held objects, drawn over the body at the hand positions [left, right] */
-const drawHold = (p: Pen, hold: Hold, h: [P2, P2], u: number, HH: number, beat: number) => {
+const drawHold = (p: Pen, hold: Hold, h: [P2, P2], u: number, HH: number, beat: number, mouthP: P2 = [300, 300]) => {
   const [L, Rh] = h, mid: P2 = [(L[0] + Rh[0]) / 2, (L[1] + Rh[1]) / 2];
   switch (hold) {
     case "flask": { // physician's urine glass (matula), held up to the light
@@ -576,8 +576,12 @@ const drawHold = (p: Pen, hold: Hold, h: [P2, P2], u: number, HH: number, beat: 
       p.dot(x, y, 5.5 * u); p.dot(qx, qy, 5.5 * u); break;
     }
     case "bagpipe": {
-      const bx = L[0] + 6 * u, by = L[1] + 4 * u;
-      p.ell(bx, by, 22 * u, 15 * u, "#8a4a2e", 2.4 * u, 0, 360, -20);
+      const bx = L[0] + 10 * u, by = L[1] - 2 * u;
+      p.band([mouthP, [bx + 10 * u, by - 14 * u]], "#5a3418", 3.5 * u, 1.2 * u, "round"); // blowpipe
+      p.ell(bx, by, 34 * u, 24 * u * (1 + 0.06 * Math.sin(beat * 12)), "#9a5a32", 2.6 * u, 0, 360, -20);
+      p.arc(bx - 6 * u, by - 6 * u, 18 * u, 10 * u, 200, 300, 2.2 * u, "#c98a5a");
+      p.band([[bx - 2 * u, by - 18 * u], [bx - 30 * u, by - 90 * u]], "#6a4022", 4 * u, 1.4 * u, "round");
+      p.ell(bx - 31 * u, by - 92 * u, 6 * u, 4 * u, "#d9b44a", 1.4 * u);
       p.band([[bx + 6 * u, by - 10 * u], [bx - 14 * u, by - 62 * u]], "#6a4022", 4 * u, 1.4 * u, "round"); // drone
       p.ell(bx - 15 * u, by - 64 * u, 4 * u, 3 * u, "#d9b44a", 1.4 * u);
       p.band([[bx + 14 * u, by + 4 * u], [Rh[0] + 2 * u, Rh[1] + 40 * u]], "#6a4022", 4 * u, 1.4 * u, "round"); // chanter
@@ -811,7 +815,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u);
     }
   }
-  if (hold) drawHold(p, hold, arms.map((a) => a.pts[2]) as [P2, P2], u, HH, beat);
+  if (hold) drawHold(p, hold, arms.map((a) => a.pts[2]) as [P2, P2], u, HH, beat, [300 + 8 * u * facing, hc + 20 * u]);
   if (prop === "shako") { // carried by the left hand
     const [hx, hy] = arms[0].pts[2];
     p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);
