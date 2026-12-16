@@ -1,6 +1,6 @@
-# Final mix of "The Bridge That Fell for a Song": the voice (gain only) + original march score (ducked under speech,
-# per-section level automation relative to the voice) + synthesized SFX stem. Master gain to -15 LUFS integrated,
-# own 4x-oversampled look-ahead limiter for <= -1 dBTP, exactly 67.500 s / 48 kHz / stereo / 24-bit.
+# Final mix of "Die Tanzwut - Strasbourg 1518": the voice (gain only) + original dance score (ducked under speech,
+# per-section level automation relative to the voice) + synthesized SFX stem. Master gain to -16 LUFS integrated,
+# own 4x-oversampled look-ahead limiter for <= -1.2 dBTP, exactly 75.500 s / 48 kHz / stereo / 24-bit.
 # Writes mix.wav + stem_voice/music/sfx.wav (at mix gain, pre-limiter), cues.md (every SFX event, music map,
 # loudness report). Rendered stems are cached in _cache/ so a crash never costs a full re-render.
 import os
@@ -16,7 +16,7 @@ import timeline as T
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CACHE = os.path.join(HERE, "_cache")
-N = ns(T.DUR)                    # 3,312,000 samples = 69.000 s
+N = ns(T.DUR)                    # 3,624,000 samples = 75.500 s
 TARGET_LUFS = -16.0
 CEIL_DBTP = -1.2                 # limiter ceiling (spec: true peak <= -1 dBTP)
 DUCK_DB = -3.0                   # music dip while the voice speaks (key = words.json, not the audio)
@@ -24,15 +24,16 @@ DUCK_DB = -3.0                   # music dip while the voice speaks (key = words
 # music level per section, LU relative to the voice in that section (after ducking); "+3 dB music" standard
 # (user standard: bed -10 instead of the old -13; sway/swing deliberately softer and warmer, rule/tourists leave room
 # for the hammer blows and the strolling footsteps)
-MUSIC_TARGET = {"hook": -10.0, "farm": -11.0, "arrive": -10.0, "farmers": -10.5, "march": -8.5, "dayone": -9.0, "dam": -11.0,
-                "jam": -9.0, "chase": -8.5, "hope": -10.0, "zip": -9.0, "retreat": -11.0, "verdict": -10.5, "refusals": -10.0,
-                "anthem": -7.5}
+MUSIC_TARGET = {"open": -9.0, "alone": -17.0, "spread": -11.0, "physicians": -11.0, "more": -8.0, "council": -10.0,
+                "band": -8.0, "mountains": -10.0, "sept": -11.0, "questions": -11.5, "finale": -7.5}
 
 # music rides (start, end, dB): keep the quiet sentence-final words on top; the band blooms again in the gap after them
 DIPS = []
 
 _s = T.SHOT
-REPORT = [(f"shot {i}", *_s[i]) for i in range(1, 19)]
+_G = [("open (1-2)", 1, 2), ("alone (3-7)", 3, 7), ("spread (8-11)", 8, 11), ("physicians (12-15)", 12, 15),
+      ("council (16-18)", 16, 18), ("band (19-26)", 19, 26), ("mountains (27-30)", 27, 30), ("questions (31-34)", 31, 34), ("finale (35)", 35, 35)]
+REPORT = [(n, _s[a][0], _s[b][1]) for n, a, b in _G]
 
 
 def log(*a):
@@ -270,7 +271,7 @@ def write_cues(C, b, st_, rows, eb, v_ref, G):
     vI = v_ref + G
     L = []
     w = L.append
-    w("# The Emu War - soundtrack cue sheet")
+    w("# Die Tanzwut (Strasbourg 1518) - soundtrack cue sheet")
     w("")
     w("All sound is original: synthesized in numpy/scipy by `sfx_gen.py` / `instruments.py`, placed by `sfx.py` / `music.py`, mixed by `mix.py`.")
     w("Voice = `voice/voice.wav`, gain only (no EQ, no compression, no pitch).")
@@ -278,7 +279,7 @@ def write_cues(C, b, st_, rows, eb, v_ref, G):
     w("## Files")
     w("| file | content |")
     w("|---|---|")
-    w("| `mix.wav` | final mix, 48 kHz, stereo, 24-bit, 3,312,000 samples = 69.000 s |")
+    w("| `mix.wav` | final mix, 48 kHz, stereo, 24-bit, 3,624,000 samples = 75.500 s |")
     w("| `stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain (they sum to the mix before the master limiter) |")
     w("")
     w("## Master loudness (own BS.1770-4 meter)")
@@ -305,7 +306,7 @@ def write_cues(C, b, st_, rows, eb, v_ref, G):
         f = lambda x: "-" if x <= -98 else f"{x:.1f}"
         w(f"| {r[0]} | {r[1]:.2f}-{r[2]:.2f} | {f(r[3])} | {f(r[4])} | {f(r[5])} | {f(r[6])} | {r[7]:.1f} | {r[9]:.1f} | {r[8]:.1f} |")
     w("")
-    w("## Music map (original 'Emu March', G major)")
+    w("## Music map (original dance tune 'Troffea's Reigen', D dorian)")
     w("Music target per section, LU under the voice (after a -3 dB speech duck keyed from words.json): " +
       ", ".join(f"{k} {v:+.1f}" for k, v in MUSIC_TARGET.items()) + ". Applied section gains (dB): " +
       ", ".join(f"{k} {v:+.1f}" for k, v in st_["sec_gains"].items()) + ".")

@@ -1,103 +1,26 @@
-# Every sound effect + ambience of "The Emu War" short, synthesized here (numpy/scipy, own generators below plus the
-# shared kit in sfx_gen.py / dsp.py) and placed on the picture's frames (timeline.py). Level rule (user standard):
+# Every sound effect + ambience of "Die Tanzwut - Strasbourg 1518", synthesized here (numpy/scipy, own generators below
+# plus the shared kit in sfx_gen.py / dsp.py) and placed on the picture's frames (timeline.py). Level rule (user standard):
 # each EVENT is normalised so its max momentary loudness sits `naive` LU against the voice, then SFX_DB = -6 dB lower;
 # ambience BEDS are normalised on integrated loudness and not reduced.
 import numpy as np
 from dsp import (SR, TAU, ns, tt, rng, dbg, lp, hp, bp, peq, pan, st, place, fades, widen, make_ir, convolve_st,
-                 momentary_max, integrated, colored, smooth_noise, modal, resbank, phase, shape)
+                 momentary_max, integrated, colored, smooth_noise, modal, resbank, phase)
 import sfx_gen as G
 import timeline as T
+from music import bell
 
 N = ns(T.DUR)
 SFX_DB = -6.0
+VT = T.VT
+S = T.SHOT
 
 
 # ================================================================ generators
-def _mono_place(y, x, t):
+def _mp(y, x, t):
     i = ns(t)
     a, b = max(0, i), min(len(y), i + len(x))
     if b > a:
         y[a:b] += x[a - i:b - i]
-
-
-def gunshot(r, dist=1.0):
-    """.303 Lewis gun round outdoors: supersonic crack + muzzle boom + action clack, short field slap"""
-    dur = 0.42
-    t = tt(dur)
-    n = len(t)
-    nz = r.standard_normal(n)
-    crack = hp(nz, 2500) * np.exp(-t / 0.0016) * 1.4
-    boom = lp(nz, 900, 2) * np.exp(-t / 0.035) * 2.2 + np.sin(phase(70 * (1 + 1.5 * np.exp(-t / 0.01)))) * np.exp(-t / 0.06) * 1.4
-    body = bp(nz, 500, 2600, 1) * np.exp(-t / 0.012) * 1.1
-    clack = modal(0.08, [(r.uniform(1900, 2400), 0.5, 0.01), (r.uniform(3400, 4200), 0.35, 0.006)], r)
-    y = crack + boom + body
-    _mono_place(y, clack * 0.5, 0.035)
-    tail = lp(nz, 1600) * np.exp(-np.maximum(t - 0.02, 0) / 0.16) * (t > 0.02) * 0.35
-    y += tail
-    if dist > 1:
-        y = lp(y, 5000 / dist)
-    return fades(y, 0.0002, 0.05)
-
-
-def burst(r, times, dist=1.0, rattle=0.6):
-    """a burst of rounds at given relative times + the drum's ratcheting clatter in between"""
-    dur = times[-1] + 0.6
-    y = np.zeros(ns(dur))
-    for k, tm in enumerate(times):
-        _mono_place(y, gunshot(r, dist) * r.uniform(0.85, 1.05), tm)
-    y += np.pad(G.rattle(times[-1] + 0.15, r, 38, None, True) * rattle * 0.25, (0, max(0, len(y) - ns(times[-1] + 0.15))))[: len(y)]
-    return y
-
-
-def gun_jam(r):
-    """jam: a half-fired dud click, a spring 'sproing', the bolt stuck clank, a dead click-click"""
-    dur = 1.4
-    y = np.zeros(ns(dur))
-    click = lambda f: modal(0.09, [(f, 1.0, 0.008), (f * 2.7, 0.6, 0.004), (f * 4.1, 0.3, 0.002)], r) + hp(r.standard_normal(ns(0.09)), 3000) * np.exp(-tt(0.09) / 0.001) * 0.4
-    _mono_place(y, click(1600) * 0.9, 0.0)
-    t = tt(0.7)
-    sp = np.sin(phase(520 * (1 + 0.9 * np.exp(-t / 0.08)) * (1 + 0.04 * np.sin(TAU * 28 * t)))) * np.exp(-t / 0.22) * 0.55
-    _mono_place(y, sp, 0.05)
-    clank = modal(0.5, [(310, 1.0, 0.09), (870, 0.6, 0.05), (1530, 0.45, 0.03), (2380, 0.3, 0.02)], r) + lp(r.standard_normal(ns(0.5)), 1500) * np.exp(-tt(0.5) / 0.02) * 0.6
-    _mono_place(y, clank * 1.1, 0.12)
-    _mono_place(y, click(2200) * 0.45, 0.72)
-    _mono_place(y, click(2100) * 0.4, 0.98)
-    return fades(y, 0.0005, 0.05)
-
-
-def cock(r):
-    """bolt pulled back and released: two metallic slides + clack"""
-    y = np.zeros(ns(0.5))
-    for k, (tm, f) in enumerate([(0.0, 1300), (0.16, 1700)]):
-        sl = bp(r.standard_normal(ns(0.08)), 1500, 6000, 1) * np.sin(np.pi * tt(0.08) / 0.08) * 0.4
-        _mono_place(y, sl, tm)
-        _mono_place(y, modal(0.12, [(f, 1.0, 0.015), (f * 2.3, 0.6, 0.008), (f * 3.9, 0.35, 0.004)], r), tm + 0.08)
-    return y
-
-
-def engine(dur, r, rpm_pts, load_pts=None, idle_rattle=0.4):
-    """1930s four-cylinder truck: firing pulses (2 per rev) through a muffler + body rattles; rpm automation"""
-    n = ns(dur)
-    t = np.arange(n) / SR
-    rpm = np.interp(t, [p[0] for p in rpm_pts], [p[1] for p in rpm_pts]) * (1 + 0.02 * smooth_noise(n, r, 3))
-    load = np.interp(t, [p[0] for p in load_pts], [p[1] for p in load_pts]) if load_pts else np.full(n, 0.6)
-    fire = rpm / 60 * 2
-    ph = phase(fire)
-    pulses = np.maximum(0, np.sin(ph)) ** 6 * (1 + 0.25 * np.sin(ph / 2 + 0.7)) * (1 + 0.15 * r.standard_normal(n))
-    y = resbank(pulses * (0.5 + load), [(95, 3, 1.0), (180, 4, 0.7), (330, 5, 0.45), (620, 6, 0.25)])
-    y = lp(y, 1600) + 0.15 * bp(r.standard_normal(n), 800, 3500, 1) * (0.4 + load) * np.maximum(0, np.sin(ph)) ** 2
-    rat = G.rattle(dur, r, 20 + 0 * rpm.mean() / 40, None, True)[:n]
-    y += np.pad(rat, (0, n - len(rat))) * idle_rattle * 0.15 * (0.5 + load)
-    return y / (np.std(y) + 1e-9)
-
-
-def brake(r):
-    dur = 0.9
-    t = tt(dur)
-    f = 2300 * (1 + 0.05 * np.sin(TAU * 9 * t)) * (1 - 0.15 * t / dur)
-    sq = np.sin(phase(f)) * np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 0.7 * 0.4
-    gr = bp(r.standard_normal(len(t)), 200, 1500, 1) * np.exp(-t / 0.5) * 0.7
-    return fades(sq + gr, 0.01, 0.1)
 
 
 def thump(r, f=60, dur=0.5, wood=0.6):
@@ -107,191 +30,254 @@ def thump(r, f=60, dur=0.5, wood=0.6):
     return fades(y, 0.0005, 0.06)
 
 
-def emu_drum(dur, r, rate=2.2):
-    """the emu's deep drumming / booming call: low 'oom-oom' pulses with throat resonance"""
-    n = ns(dur)
-    y = np.zeros(n)
-    tm = r.uniform(0, 0.3)
-    while tm < dur - 0.3:
-        L = r.uniform(0.14, 0.24)
-        t = tt(L)
-        f = r.uniform(62, 78) * (1 - 0.12 * t / L)
-        p = np.sin(phase(f)) + 0.45 * np.sin(2 * phase(f) + 0.4) + 0.2 * np.sin(3 * phase(f))
-        p *= np.sin(np.pi * t / L) ** 1.3
-        _mono_place(y, p, tm)
-        tm += L + r.uniform(0.05, 0.14) + (r.exponential(1 / rate) if r.uniform() < 0.25 else 0)
-    return lp(y, 500)
+def cobble_step(r, hard=1.0, soft=0.0):
+    """leather turnshoe on sandstone cobbles: low body thump + gritty stone tick + a little scuff"""
+    d = 0.16
+    t = tt(d)
+    nz = r.standard_normal(len(t))
+    body = np.sin(phase(r.uniform(70, 110) * (1 + 0.4 * np.exp(-t / 0.006)))) * np.exp(-t / 0.025)
+    tick = bp(nz, 1800, 7000, 1) * np.exp(-t / 0.0025) * 0.55 * hard
+    grit = bp(nz, 900, 5000, 1) * np.exp(-t / 0.02) * 0.18 * (1 + soft)
+    stone = modal(d, [(r.uniform(900, 1400), 0.12, 0.006), (r.uniform(2100, 2900), 0.08, 0.004)], r) * hard
+    return fades(body * (0.8 + 0.3 * soft) + tick + grit + stone, 0.0003, 0.03)
 
 
-def emu_grunt(r, pitch=1.0, dur=0.35):
-    """short guttural grunt (emus grunt and hiss; this is the comedic 'hmph')"""
+def swish(r, dur=0.3, f_lo=500, f_hi=3500):
+    """skirt / gown cloth swish"""
     t = tt(dur)
-    f0 = 110 * pitch * (1 + 0.25 * np.sin(np.pi * t / dur)) * (1 + 0.03 * r.standard_normal(len(t)))
-    ph = phase(f0)
-    src = np.sign(np.sin(ph)) * 0.5 + np.sin(ph)
-    src += 0.6 * bp(r.standard_normal(len(t)), 300, 2500, 1)
-    y = resbank(src, [(420 * pitch, 6, 1.0), (980 * pitch, 7, 0.6), (2300, 9, 0.25)])
-    return fades(y * np.sin(np.pi * t / dur) ** 0.6, 0.01, 0.05)
+    return bp(r.standard_normal(len(t)), f_lo, f_hi, 1) * np.sin(np.pi * t / dur) ** 2 * (0.7 + 0.3 * smooth_noise(len(t), r, 30))
 
 
-def footfalls(dur, r, rate, n_birds=1, soft=1.0, dry=False):
-    """emu feet on dry ground / through wheat: thud + crunch + straw swish, many birds = a rolling thunder"""
-    n = ns(dur)
-    y = np.zeros(n)
-    k = 0
+def dance_taps(dur, r, rate=2.3, energy=1.0, wet=0.0, skirt=0.5, jitter=0.02, slow_to=None):
+    """one dancer hopping: landing (ball then heel, 30 ms apart), every second hop a skirt swish"""
+    y = np.zeros(ns(dur + 0.4))
     tm = 0.0
-    total = int(dur * rate * n_birds)
-    for k in range(total):
-        tm = r.uniform(0, dur)
-        L = 0.12
-        t = tt(L)
-        th = np.sin(phase(r.uniform(55, 95) * (1 + 0.5 * np.exp(-t / 0.008)))) * np.exp(-t / 0.03)
-        cr = bp(r.standard_normal(len(t)), 900, 5000, 1) * np.exp(-t / 0.018) * 0.5 * soft
-        _mono_place(y, (th + cr) * r.uniform(0.5, 1.0), tm)
-    if not dry:
-        y += bp(colored(n, r, 0.5), 1500, 6000, 1) * 0.08 * soft * min(1, n_birds / 4) * (0.6 + 0.4 * smooth_noise(n, r, 2))
-    return y
+    k = 0
+    while tm < dur:
+        u = tm / dur
+        rr = rate if slow_to is None else rate + (slow_to - rate) * u
+        e = energy * r.uniform(0.75, 1.0)
+        _mp(y, cobble_step(r, 0.6 * e, wet) * e * 0.7, tm)
+        _mp(y, cobble_step(r, 0.9 * e, wet) * e, tm + r.uniform(0.022, 0.04))
+        if k % 2 == 0 and skirt:
+            _mp(y, swish(r, 0.28) * 0.25 * skirt * e, tm - 0.12)
+        k += 1
+        tm += 1 / rr + r.normal(0, jitter)
+    return y[: ns(dur + 0.4)]
 
 
-def wire_twang(r, f=180):
-    t = tt(1.6)
-    y = np.zeros(len(t))
-    for k in range(1, 9):
-        y += np.exp(-t / (0.5 / k ** 0.5)) * np.sin(phase(f * k * (1 + 0.0008 * k * k) * (1 + 0.08 * np.exp(-t / 0.05)))) / k ** 0.8
-    y *= 1 + 0.3 * np.sin(TAU * 7 * t)
-    return fades(y * 0.6, 0.001, 0.1)
-
-
-def munch(dur, r, rate=7.0):
-    n = ns(dur)
-    y = np.zeros(n)
+def walk(dur, r, rate=1.9, hard=0.8):
+    y = np.zeros(ns(dur + 0.2))
     tm = 0.0
     while tm < dur:
-        L = r.uniform(0.05, 0.1)
-        x = bp(r.standard_normal(ns(L)), 1200, 7000, 1) * np.exp(-tt(L) / 0.02)
-        x += 0.5 * modal(L, [(r.uniform(1800, 3500), 0.6, 0.008)], r)
-        _mono_place(y, x * r.uniform(0.4, 1.0), tm)
-        tm += r.exponential(1 / rate)
+        _mp(y, cobble_step(r, hard, 0.3) * r.uniform(0.8, 1.0), tm)
+        tm += 1 / rate + r.normal(0, 0.015)
     return y
 
 
-def cartoon_stars(dur, r):
-    """the dazed 'tweety birds' circling: high warbling glock-like chirps"""
+def crowd_feet(dur, r, people=40, rate=2.2, env=None, beat=None, beat_share=0.0, loud=24):
+    """a dancing crowd on cobbles: `loud` near feet individually + a dense far texture; optional beat locking
+    (beat = (t0, period)): that share of the people stamps on the beat (with human spread)"""
     n = ns(dur)
-    y = np.zeros(n)
-    tm = 0.0
-    k = 0
-    while tm < dur - 0.2:
-        L = 0.11
-        t = tt(L)
-        f = (2600 if k % 2 else 3100) * (1 + 0.15 * np.sin(TAU * 30 * t))
-        _mono_place(y, np.sin(phase(f)) * np.sin(np.pi * t / L) * 0.6, tm)
-        tm += 0.16
-        k += 1
-    return y
+    out = np.zeros((2, n))
+    tex = np.zeros(n)
+    near = min(people, loud)
+    for p in range(near):
+        y = np.zeros(n + ns(0.3))
+        pan_ = r.uniform(-0.9, 0.9)
+        g = r.uniform(0.35, 1.0)
+        tm = r.uniform(0, 0.5)
+        locked = r.uniform() < beat_share and beat is not None
+        while tm < dur:
+            if locked:
+                b0, per = beat
+                k = np.round((tm - b0) / per)
+                tm_ = b0 + k * per + abs(r.normal(0, 0.018))
+            else:
+                tm_ = tm
+            if 0 <= tm_ < dur:
+                e = 1.0 if env is None else env[min(n - 1, ns(tm_))]
+                if e > 0.03:
+                    _mp(y, cobble_step(r, r.uniform(0.5, 1.0), 0.2) * e * g, tm_)
+            tm += (beat[1] if locked else 1 / (rate * r.uniform(0.8, 1.2))) + (0 if locked else r.normal(0, 0.03))
+        out += pan(y[:n], pan_)
+    # far texture: hundreds of feet = gritty rumble with ~rate-Hz flutter
+    far = max(0, people - near)
+    if far:
+        k = np.arange(n) / SR
+        flut = 0.6 + 0.4 * np.abs(np.sin(np.pi * rate * k + smooth_noise(n, r, 1.0)))
+        tex = (bp(colored(n, r, 0.6), 250, 4000, 1) * 0.6 + lp(colored(n, r, 1.0), 300) * 0.9) * flut * min(1.0, far / 150) * 0.35
+        if env is not None:
+            tex *= env[:n]
+        out += widen(tex, r, 13, 0.9)
+    return out
 
 
-def zip_off(r):
-    """cartoon zip (the emu takes off): rising whistle + whoosh + dust puff"""
-    t = tt(0.6)
-    f = 500 * 2 ** (3.5 * np.clip(t / 0.35, 0, 1))
-    y = np.sin(phase(f)) * np.exp(-np.maximum(0, t - 0.3) / 0.1) * np.minimum(1, t / 0.02) * 0.35
-    w = G.whoosh(0.6, r, 0.12, 400, 3000, 0.8, 0.18, 0.2)
-    return y + w[: len(y)] * 1.2
-
-
-def flap(r, n=6, rate=7.5):
-    """small feathery wing flaps (emus have tiny useless wings)"""
-    y = np.zeros(ns(n / rate + 0.3))
-    for k in range(n):
-        L = 0.09
-        x = bp(r.standard_normal(ns(L)), 500, 3500, 1) * np.sin(np.pi * tt(L) / L) ** 2
-        _mono_place(y, x * r.uniform(0.6, 1.0), k / rate)
-    return y
-
-
-def stamp(r):
-    """rubber stamp slammed on a letter on a wooden desk: thump + paper slap"""
-    t = tt(0.4)
-    y = thump(r, 85, 0.4, 0.9)
-    y += bp(r.standard_normal(len(t)), 1500, 7000, 1) * np.exp(-t / 0.01) * 0.8
-    return y
-
-
-def paper(r, dur=0.35):
-    t = tt(dur)
-    return bp(r.standard_normal(len(t)), 2000, 9000, 1) * np.sin(np.pi * t / dur) ** 2 * (0.6 + 0.4 * smooth_noise(len(t), r, 25))
-
-
-def sigh(r, dur=1.0):
-    t = tt(dur)
-    src = bp(r.standard_normal(len(t)), 300, 3000, 1)
-    y = resbank(src, [(650, 5, 1.0), (1100, 6, 0.6), (2600, 8, 0.25)])
-    return fades(y * np.exp(-((t - 0.25) / 0.35) ** 2), 0.05, 0.2)
-
-
-def kookaburra(r, dur=3.0):
-    """laughing kookaburra (distant): rising chuckles into ha-ha-ha cascade"""
+def murmur(dur, r, people=6, level=1.0, excited=1.0, env=None):
+    """crowd talk: several distant voices (formant babble), mixed men / women"""
     n = ns(dur)
-    y = np.zeros(n)
-    tm = 0.0
-    k = 0
-    while tm < dur - 0.2:
-        u = tm / dur
-        L = 0.07 + 0.03 * np.sin(np.pi * u)
-        t = tt(L)
-        f = (900 + 700 * np.sin(np.pi * u)) * (1 + 0.3 * np.sin(np.pi * t / L))
-        ph = phase(f)
-        x = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)) * np.sin(np.pi * t / L) ** 1.5
-        _mono_place(y, x * (0.4 + 0.6 * np.sin(np.pi * u)), tm)
-        tm += L + 0.03 + (0.06 if k % 4 == 3 else 0)
-        k += 1
-    return y
+    out = np.zeros((2, n))
+    for k in range(people):
+        fem = k % 2 == 1
+        base = (r.uniform(185, 240) if fem else r.uniform(100, 140)) * (1 + 0.15 * (excited - 1))
+        y = G.babble(dur, r, base, 1.15 if fem else 1.0, rate=r.uniform(3.6, 5.0) * excited, active=r.uniform(0.5, 0.8))
+        out += pan(lp(y, 3200), r.uniform(-0.8, 0.8)) * r.uniform(0.5, 1.0)
+    if env is not None:
+        out *= env[None, :n]
+    return out * level
 
 
-def magpie(r, dur=2.2):
-    """Australian magpie carol (distant): fluty, gargled notes"""
+def whisper(dur, r):
+    """two neighbours whispering: unvoiced formant noise"""
     n = ns(dur)
+    t = np.arange(n) / SR
     y = np.zeros(n)
     tm = 0.1
-    while tm < dur - 0.3:
-        L = r.uniform(0.1, 0.25)
-        t = tt(L)
-        f0 = r.choice([1100, 1300, 1650, 1950, 2200]) * r.uniform(0.97, 1.03)
-        f = f0 * (1 + r.uniform(-0.2, 0.2) * t / L) * (1 + 0.04 * np.sin(TAU * r.uniform(18, 40) * t))
-        ph = phase(f)
-        x = (np.sin(ph) + 0.3 * np.sin(2 * ph)) * np.sin(np.pi * t / L) ** 1.2
-        _mono_place(y, x * r.uniform(0.5, 1), tm)
-        tm += L + r.uniform(0.02, 0.1)
+    while tm < dur - 0.2:
+        L = r.uniform(0.08, 0.2)
+        seg = resbank(bp(r.standard_normal(ns(L)), 500, 7000, 1), [(r.uniform(500, 900), 4, 1.0), (r.uniform(1200, 2200), 5, 0.7), (2800, 6, 0.4)])
+        seg += hp(r.standard_normal(ns(L)), 4000) * 0.4 * (r.uniform() < 0.4)
+        _mp(y, seg * np.sin(np.pi * tt(L) / L) ** 0.7, tm)
+        tm += L + (r.uniform(0.02, 0.07) if r.uniform() < 0.8 else r.uniform(0.25, 0.5))
     return y
 
 
-def windmill(dur, r):
-    """windmill pump: slow squeak-clank cycle"""
+def swifts(dur, r, density=0.7):
+    """common swifts screaming over the roofs: fast high trills (summer in a medieval town)"""
     n = ns(dur)
     y = np.zeros(n)
-    tm = 0.2
-    while tm < dur - 0.5:
-        _mono_place(y, G.creak(0.35, r, 300, 420, G.SMALLMETAL, scale=0.6, noise=0.02) * 0.5, tm)
-        _mono_place(y, modal(0.3, [(420, 1, 0.05), (1130, 0.5, 0.03)], r) * 0.3, tm + 0.9)
-        tm += 2.2
+    tm = r.uniform(0.1, 1.0)
+    while tm < dur - 0.8:
+        L = r.uniform(0.35, 0.8)
+        t = tt(L)
+        f = r.uniform(5200, 7200) * (1 + 0.06 * np.sin(TAU * r.uniform(28, 40) * t)) * (1 - 0.1 * t / L)
+        e = np.sin(np.pi * t / L) ** 1.2 * (0.5 + 0.5 * (np.sin(TAU * r.uniform(30, 45) * t) > 0))
+        c = (np.sin(phase(f)) + 0.3 * hp(r.standard_normal(len(t)), 5000)) * e
+        _mp(y, c * r.uniform(0.3, 1.0), tm)
+        tm += r.exponential(1 / density) + 0.15
     return y
 
 
-def fanfare_hit(r):
-    """not music: the shimmering 'ding' of the coat of arms reveal (glock + triangle)"""
-    import instruments as I
-    y = I.glock(I.m2f(84), 0.8, r, 2.5) + 0.6 * I.glock(I.m2f(88), 0.6, r, 2.5)
-    tr = I.triangle(0.6, r, 2.0)
-    y[: len(tr)] += 0.4 * tr[: len(y)]
+def quill(dur, r):
+    """goose quill on paper: scratchy strokes with tiny stick-slip"""
+    n = ns(dur)
+    y = np.zeros(n)
+    tm = 0.05
+    while tm < dur - 0.1:
+        L = r.uniform(0.06, 0.22)
+        t = tt(L)
+        x = G.stick_slip(L, r.uniform(250, 600), r, 0.4)
+        x = np.pad(x, (0, max(0, len(t) - len(x))))[: len(t)]
+        s = bp(x, 2000, 9000, 1) * 2 + bp(r.standard_normal(len(t)), 3000, 10000, 1) * 0.3
+        _mp(y, s * np.sin(np.pi * t / L) ** 0.5, tm)
+        tm += L + r.uniform(0.03, 0.15)
     return y
 
 
-def ricochet(r):
+def page_turn(r):
     t = tt(0.5)
-    f = 3800 * (1 - 0.55 * t / 0.5)
-    y = np.sin(phase(f)) * np.exp(-t / 0.15) * 0.4 + hp(r.standard_normal(len(t)), 3000) * np.exp(-t / 0.004)
-    return fades(y, 0.0005, 0.05)
+    return bp(r.standard_normal(len(t)), 1200, 8000, 1) * np.sin(np.pi * t / 0.5) ** 2 * (0.5 + 0.5 * smooth_noise(len(t), r, 20))
+
+
+def glass_clink(r, f=2600):
+    """glass urine flask (matula) lifted and tapped: two glassy pings"""
+    y = np.zeros(ns(0.9))
+    for k, (tm, ff) in enumerate([(0.0, f), (0.22, f * 1.04)]):
+        g = modal(0.7, [(ff, 1.0, 0.25), (ff * 2.32, 0.5, 0.12), (ff * 3.9, 0.25, 0.06), (ff * 5.6, 0.1, 0.03)], r)
+        g += hp(r.standard_normal(ns(0.7)), 3000) * np.exp(-tt(0.7) / 0.001) * 0.3
+        _mp(y, g * (1.0 if k == 0 else 0.6), tm)
+    return y
+
+
+def slosh(r, dur=0.6):
+    t = tt(dur)
+    return G.bubbles(dur, r, 14, 400, 1800, (0.006, 0.02)) * np.sin(np.pi * t / dur) * 0.6
+
+
+def book_thump(r):
+    t = tt(0.35)
+    y = thump(r, 120, 0.35, 0.4) * 0.7 + bp(r.standard_normal(len(t)), 600, 4000, 1) * np.exp(-t / 0.01) * 0.6
+    return y
+
+
+def door_open(r, dur=1.0):
+    """heavy oak double door of the guild hall: lock clunk, long low hinge groan, door hits the stop"""
+    y = np.zeros(ns(dur + 0.8))
+    lock = modal(0.3, [(520, 1, 0.04), (1320, 0.6, 0.02), (2650, 0.35, 0.01)], r) + thump(r, 90, 0.3, 0.8)[: ns(0.3)] * 0.5
+    _mp(y, lock, 0.0)
+    cr = G.creak(dur, r, 55, 32, G.TIMBER, [(0, 0), (0.1, 0.9), (0.6, 1.0), (1.0, 0.0)], 0.18, 0.04, 1.0)
+    cr2 = G.creak(dur * 0.8, r, 80, 60, G.WOOD, None, 0.15, 0.03, 0.8)
+    _mp(y, cr, 0.15)
+    _mp(y, cr2 * 0.6, 0.3)
+    _mp(y, thump(r, 70, 0.6, 1.0) * 0.8, dur + 0.15)
+    return y
+
+
+def plank_drop(r, n=5, span=1.2):
+    y = np.zeros(ns(span + 0.6))
+    for k in range(n):
+        tm = k * span / n + r.uniform(-0.05, 0.05)
+        p = modal(0.5, [(r.uniform(160, 240), 1.0, 0.06), (r.uniform(400, 560), 0.7, 0.04), (r.uniform(900, 1300), 0.4, 0.02)], r)
+        p += bp(r.standard_normal(ns(0.5)), 300, 3000, 1) * np.exp(-tt(0.5) / 0.008) * 0.6
+        _mp(y, p * r.uniform(0.5, 1.0), max(0, tm))
+    return y
+
+
+def saw(dur, r, rate=4.5):
+    """hand saw through a plank: back-and-forth rasp"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    stroke = np.abs(np.sin(np.pi * rate * t))
+    x = G.stick_slip(dur, 900 + 500 * np.abs(np.sin(np.pi * rate * np.linspace(0, dur, 64))), r, 0.3)
+    x = np.pad(x, (0, max(0, n - len(x))))[:n]
+    y = resbank(x, [(1800, 8, 1.0), (3400, 9, 0.6), (5200, 10, 0.3)]) + bp(r.standard_normal(n), 2500, 9000, 1) * 0.3
+    return y * stroke ** 1.5
+
+
+def coin_jingle(r, dur=0.6):
+    """purse of silver pfennigs shaken then tipped into a hand"""
+    env = np.interp(tt(dur), [0, 0.1, 0.35, dur], [0.2, 1.0, 0.7, 0.0])
+    y = G.rattle(dur, r, 70, env, False) * 0.6
+    for k in range(5):
+        _mp(y, G.clink(r, r.uniform(3200, 5200), 0.15) * 0.8, 0.35 + k * 0.05 + r.uniform(0, 0.02))
+    return y
+
+
+def seal_slam(r):
+    """the council's seal pressed into hot wax on the proclamation: hard wooden thud + wax squish + paper"""
+    t = tt(0.9)
+    y = thump(r, 70, 0.9, 1.2) * 1.2
+    y += bp(r.standard_normal(len(t)), 200, 1500, 1) * np.exp(-((t - 0.06) / 0.05) ** 2) * 0.5
+    y += bp(r.standard_normal(len(t)), 2000, 8000, 1) * np.exp(-t / 0.01) * 0.6
+    return fades(y, 0.0003, 0.1)
+
+
+def scroll_unroll(r, dur=0.7):
+    t = tt(dur)
+    y = bp(r.standard_normal(len(t)), 900, 7000, 1) * (0.5 + 0.5 * smooth_noise(len(t), r, 35)) * np.sin(np.pi * t / dur) ** 0.8
+    _mp(y, thump(r, 300, 0.2, 0.3)[: ns(0.2)] * 0.3, dur - 0.15)
+    return y
+
+
+def handbell(r, n=6, rate=6.0):
+    """the herald's handbell"""
+    y = np.zeros(ns(n / rate + 1.2))
+    for k in range(n):
+        f = 1560 * r.uniform(0.998, 1.002)
+        b = modal(1.0, [(f, 1.0, 0.5), (f * 2.4, 0.5, 0.25), (f * 3.9, 0.3, 0.12), (f * 0.5, 0.15, 0.4)], r)
+        b += hp(r.standard_normal(ns(1.0)), 3000) * np.exp(-tt(1.0) / 0.001) * 0.4
+        _mp(y, b * (0.8 + 0.2 * (k % 2)), k / rate)
+    return y
+
+
+def body_fall(r):
+    """a dancer collapses on the cobbles: knees, then body, cloth + breath out"""
+    y = np.zeros(ns(1.0))
+    _mp(y, thump(r, 75, 0.5, 0.6) * 0.6, 0.0)
+    _mp(y, thump(r, 55, 0.7, 0.8) * 1.0, 0.16)
+    _mp(y, swish(r, 0.35, 300, 2500) * 0.4, 0.05)
+    _mp(y, cobble_step(r, 0.7, 0.5) * 0.5, 0.2)
+    return y
 
 
 def dust_puff(r, dur=0.8):
@@ -299,13 +285,128 @@ def dust_puff(r, dur=0.8):
     return lp(colored(len(t), r, 1.0), 1200) * np.exp(-t / 0.2) * np.minimum(1, t / 0.02)
 
 
-def whoosh_flash(r):
-    return G.whoosh(0.7, r, 0.5, 300, 4000, 0.9, 0.12, 0.3)
+def hooves(dur, r, rate=1.6, ground="dirt"):
+    """a draught horse walking: 4-beat gait (LH, LF, RH, RF), dull dirt thuds + a stone click now and then"""
+    y = np.zeros(ns(dur + 0.3))
+    tm = 0.0
+    while tm < dur:
+        for k, off in enumerate([0.0, 0.27, 0.5, 0.77]):
+            tt_ = tm + off / rate + r.normal(0, 0.008)
+            if tt_ >= dur:
+                break
+            d = 0.12
+            t = tt(d)
+            h = np.sin(phase(r.uniform(120, 180) * (1 + 0.5 * np.exp(-t / 0.004)))) * np.exp(-t / 0.018)
+            h += bp(r.standard_normal(len(t)), 400, 3000, 1) * np.exp(-t / 0.01) * 0.5
+            if r.uniform() < 0.25:
+                h += modal(d, [(r.uniform(1600, 2400), 0.5, 0.012)], r)
+            _mp(y, h * r.uniform(0.6, 1.0), tt_)
+        tm += 1 / rate
+    return y
+
+
+def wagon(dur, r, speed=1.0):
+    """ox-cart style wooden wagon: wheel rumble on the stony road, axle squeal-creaks, load rattle"""
+    n = ns(dur)
+    t = np.arange(n) / SR
+    rumble = lp(colored(n, r, 1.2), 400) * (0.7 + 0.3 * smooth_noise(n, r, 6)) * speed
+    stones = np.zeros(n)
+    for tm in np.sort(r.uniform(0, dur, int(dur * 9 * speed))):
+        _mp(stones, thump(r, r.uniform(90, 160), 0.15, 0.8)[: ns(0.15)] * r.uniform(0.1, 0.4), tm)
+    creaks = np.zeros(n)
+    tm = 0.2
+    while tm < dur - 0.6:
+        c = G.creak(r.uniform(0.25, 0.5), r, r.uniform(140, 220), r.uniform(100, 180), G.WOOD, None, 0.14, 0.04)
+        _mp(creaks, c * r.uniform(0.3, 0.7), tm)
+        tm += r.uniform(0.5, 1.2) / speed
+    rat = G.rattle(dur, r, 12, None, True)[:n] * 0.15
+    return rumble + stones + creaks * 0.5 + np.pad(rat, (0, n - len(rat)))
+
+
+def horse_snort(r):
+    t = tt(0.6)
+    y = bp(r.standard_normal(len(t)), 150, 1800, 1) * (0.6 + 0.4 * (np.sin(TAU * 32 * t) > 0)) * np.exp(-((t - 0.2) / 0.15) ** 2)
+    return fades(resbank(y, [(300, 3, 1.0), (750, 4, 0.6)]) * 0.6 + y * 0.4, 0.01, 0.05)
+
+
+def leaves(dur, r, level=1.0):
+    """dry autumn leaves: gusty rustle + small crackles"""
+    n = ns(dur)
+    g = 0.5 + 0.5 * smooth_noise(n, r, 0.6)
+    y = bp(colored(n, r, 0.3), 1500, 9000, 1) * g ** 2 * 0.4
+    for tm in np.sort(r.uniform(0, dur, int(dur * 25))):
+        _mp(y, hp(r.standard_normal(ns(0.01)), 2500) * np.exp(-tt(0.01) / 0.002) * r.uniform(0.1, 0.5) * g[min(n - 1, ns(tm))], tm)
+    return y * level
+
+
+def flies(dur, r, n=2):
+    """house flies buzzing in the July heat"""
+    m = ns(dur)
+    t = np.arange(m) / SR
+    y = np.zeros(m)
+    for k in range(n):
+        f = r.uniform(170, 230) * (1 + 0.08 * smooth_noise(m, r, 2.0))
+        ph = phase(f)
+        b = np.sign(np.sin(ph)) * 0.3 + np.sin(ph) + 0.4 * np.sin(2 * ph)
+        a = np.clip(0.5 + 0.7 * smooth_noise(m, r, 0.7), 0, 1) ** 2
+        y += lp(b, 2500) * a
+    return y
+
+
+def bread_break(r):
+    """a rye loaf torn open: crust crackle + soft tear"""
+    t = tt(0.8)
+    y = np.zeros(len(t))
+    for tm in np.sort(r.uniform(0, 0.35, 40)):
+        _mp(y, bp(r.standard_normal(ns(0.012)), 1500, 8000, 1) * np.exp(-tt(0.012) / 0.003) * r.uniform(0.3, 1.0), tm)
+    y += lp(r.standard_normal(len(t)), 1500) * np.exp(-((t - 0.35) / 0.15) ** 2) * 0.25
+    return y
+
+
+def sigh(r, dur=1.0, f=1.0):
+    t = tt(dur)
+    src = bp(r.standard_normal(len(t)), 300, 3000, 1)
+    y = resbank(src, [(650 * f, 5, 1.0), (1100 * f, 6, 0.6), (2600, 8, 0.25)])
+    return fades(y * np.exp(-((t - 0.25) / 0.35) ** 2), 0.05, 0.2)
+
+
+def pant(dur, r, rate=1.6, f=1.0):
+    """exhausted breathing (dancer who cannot stop)"""
+    y = np.zeros(ns(dur + 0.5))
+    tm = 0.0
+    k = 0
+    while tm < dur:
+        L = 0.28 if k % 2 == 0 else 0.22
+        _mp(y, sigh(r, L * 1.6, f * (1.1 if k % 2 == 0 else 0.95)) * (1.0 if k % 2 == 0 else 0.6), tm)
+        tm += 1 / (rate * 2)
+        k += 1
+    return y
+
+
+def crowd_gasp(r, people=8):
+    y = np.zeros(ns(0.9))
+    for k in range(people):
+        fem = k % 2
+        x = G.oof(r, "oh", r.uniform(190, 250) if fem else r.uniform(100, 150), 1.15 if fem else 1.0)
+        _mp(y, x * r.uniform(0.4, 1.0), r.uniform(0, 0.12))
+    return y
+
+
+def seq(items, dur):
+    """place several mono sounds [(t, x)] into one buffer of length dur"""
+    y = np.zeros(ns(dur))
+    for tm, x in items:
+        _mp(y, x, tm)
+    return y
+
+
+def whoosh(r, dur=0.6, peak=0.3, lo=300, hi=3000):
+    return G.whoosh(dur, r, peak, lo, hi, 0.8, 0.15, 0.2)
 
 
 # ================================================================ cue list
 class Cue:
-    def __init__(self, t, name, desc, x, naive, kind="event", p=0.0, send=0.08, mono=True):
+    def __init__(self, t, name, desc, x, naive, kind="event", p=0.0, send=0.08):
         self.t, self.name, self.desc, self.x, self.naive, self.kind, self.p, self.send = t, name, desc, x, naive, kind, p, send
         self.applied = naive + (SFX_DB if kind == "event" else 0.0)
         self.measured = None
@@ -313,140 +414,219 @@ class Cue:
 
 def cues():
     C = []
-    R = rng(1932)
+    R = rng(1518)
     rr = lambda: rng(int(R.integers(1 << 30)))
+
     def add(t, name, desc, x, naive, kind="event", p=0.0, send=0.08):
         C.append(Cue(t, name, desc, x, naive, kind, p, send))
 
-    def bed(dur, fade_in, fade_out, layers):
+    def bed(dur, fi, fo, layers):
         n = ns(dur)
         out = np.zeros((2, n))
         for x in layers:
-            out += st(x)[:, :n] if st(x).shape[1] >= n else np.pad(st(x), ((0, 0), (0, n - st(x).shape[1])))
-        return fades(out, fade_in, fade_out)
+            x = st(x) if np.ndim(x) == 1 else x
+            m = min(n, x.shape[1])
+            out[:, :m] += x[:, :m]
+        return fades(out, fi, fo)
 
-    # ---------------- ambience beds
-    s1 = T.SHOT[3][0]
+    def env_pts(dur, pts):
+        return np.interp(np.arange(ns(dur)) / SR, [p[0] for p in pts], [p[1] for p in pts])
+
+    # ================= ambience beds
+    a, b = S[1]
     r = rr()
-    add(0.0, "amb_wheat", "hot wheat paddock: dry breeze, wheat rustle, distant magpie, emu drumming (shots 1-2)",
-        bed(s1 + 0.3, 0.05, 0.3, [G.breeze(s1 + 0.3, r, 1.0, 0.2, 1100), pan(emu_drum(s1 + 0.3, r) * 0.35, 0.2),
-                                   pan(magpie(2.2, r) if False else np.zeros(1), 0)]), -27, "bed")
-    d = T.SHOT[8][0] - s1
+    add(0.0, "amb_aerial", "high above the town: wind, swifts screaming over the roofs, the town's distant murmur (shot 1)",
+        bed(b + 0.3, 0.6, 0.3, [G.breeze(b + 0.3, r, 1.0, 0.25, 1300), pan(swifts(b + 0.3, r, 1.2) * 0.12, 0.3),
+                                murmur(b + 0.3, r, 6, 0.08)]), -27, "bed")
+    a, b = S[2][0], S[8][0]
+    d = b - a
     r = rr()
-    farm = [G.breeze(d, r, 1.0, 0.15, 900), pan(np.pad(windmill(5.0, r) * 0.25, (0, ns(d))), -0.4),
-            pan(np.pad(magpie(r, 2.4) * 0.07, (ns(0.8), ns(d))), 0.6), pan(np.pad(kookaburra(r, 2.8) * 0.05, (ns(3.2), ns(d))), -0.7),
-            pan(G.bird_chirps(d, r, 0.25, "sparrow") * 0.04, 0.4)]
-    add(s1, "amb_farm", "farm daytime: breeze, windmill pump, magpie carol, distant kookaburra laugh, small birds (shots 3-7)",
-        bed(d, 0.2, 0.4, farm), -28, "bed")
-    a, b = T.SHOT[8][0], T.SHOT[10][0]
+    add(a, "amb_lane", "the narrow lane: still summer air, swifts, sparrows, distant hammer and cart from other streets (shots 2-7)",
+        bed(d, 0.2, 0.3, [G.breeze(d, r, 0.5, 0.12, 700), pan(swifts(d, r, 0.5) * 0.06, -0.3), pan(G.bird_chirps(d, r, 0.4, "sparrow") * 0.05, 0.5),
+                          murmur(d, r, 3, 0.03)]), -31, "bed")
+    a = S[5][0]
     r = rr()
-    dur = b - a
-    add(a, "amb_dam", "dusk at the dam: crickets, still air, water lapping, a thousand emus drumming softly (shots 8-9)",
-        bed(dur, 0.3, 0.2, [G.crickets(dur, r, 4) * 0.05, G.breeze(dur, r, 0.5, 0.1, 600), pan(emu_drum(dur, r, 3.0) * 0.3, 0.5),
-                            pan(lp(colored(ns(dur), r, 1.2), 700) * 0.06 * (0.7 + 0.3 * smooth_noise(ns(dur), r, 0.8)), 0.3)]), -28, "bed")
-    a, b = T.SHOT[10][0], T.SHOT[14][0]
+    add(a, "amb_night", "...become days: a cricket night falls for an instant (time lapse, shot 5)", bed(0.9, 0.1, 0.25, [G.crickets(0.9, r, 4) * 0.08]), -30, "bed")
+    a, b = S[8][0], S[12][0]
+    d = b - a
     r = rr()
-    dur = b - a
-    add(a, "amb_road", "open road: wind, dry grass (shots 10-13)", bed(dur, 0.2, 0.3, [G.breeze(dur, r, 1.2, 0.3, 1400)]), -30, "bed")
-    a = T.SHOT[14][0]
+    add(a, "amb_town", "town summer air: swifts, flag halyard, open square (shots 8-11)",
+        bed(d, 0.2, 0.3, [G.breeze(d, r, 0.6, 0.15, 900), pan(swifts(d, r, 0.6) * 0.06, 0.4), pan(G.flag_flutter(d, r) * 0.03, -0.5)]), -31, "bed")
+
+    # crowd dancing bed: grows from 30 (shot 8) to hundreds, carries on until the ban, comes back in the finale
+    a, b = S[8][0], VT["banned"] + 0.05
+    d = b - a
     r = rr()
-    dur = T.DUR - a
-    add(a, "amb_evening", "evening outback: crickets, light breeze, distant birds (shots 14-18)",
-        bed(dur, 0.4, 0.8, [G.crickets(dur, r, 3) * 0.04, G.breeze(dur, r, 0.8, 0.12, 700), pan(G.bird_chirps(dur, r, 0.2, "blackbird") * 0.03, -0.5)]), -30, "bed")
+    env = env_pts(d, [(0, 0.25), (S[10][0] - a, 0.6), (S[10][0] - a + 0.5, 1.0), (S[12][0] - a, 0.85), (S[14][0] - a, 0.55),
+                      (S[16][0] - a, 0.6), (39.0 - a, 0.85), (S[23][0] - a, 1.0), (VT["music"] + 1.0 - a, 0.55), (d - 0.1, 0.35), (d, 0.0)])
+    beat = (39.0 - a, 0.45)
+    add(a, "crowd_feet", "the dancing crowd on the cobbles: 30 feet in the lane, then hundreds on the square; once the band plays "
+        "a part of them stamps on the beat (shots 8-26, cut on 'banned')", crowd_feet(d, r, 300, 2.3, env, beat, 0.35, 28), -21, "bed", send=0.12)
+    r = rr()
+    menv = env_pts(d, [(0, 0.3), (S[10][0] - a, 0.8), (S[12][0] - a, 0.6), (S[14][0] - a, 0.35), (39.0 - a, 0.6), (VT["banned"] - a - 0.05, 0.6), (d, 0.0)])
+    add(a, "crowd_voices", "onlookers talk, dancers moan and call out", murmur(d, r, 10, 1.0, 1.15, menv), -30, "bed", send=0.15)
 
-    # ---------------- shot 1-2: hook
-    add(0.35, "emu_steps_fg", "foreground emus pecking and stepping through the wheat", footfalls(5.2, rr(), 1.2, 3, 1.0), -18, p=-0.2)
-    for tm, ph in [(0.9, 0.9), (2.6, 1.1), (4.4, 0.95)]:
-        add(tm, "peck", "emu pecks wheat (crunch)", munch(0.35, rr(), 12), -20, p=-0.3)
-    add(1.9, "cock", "gunner cocks the Lewis gun (crew mid shot)", cock(rr()), -12, p=0.15)
-    add(4.15, "slide_in", "close-up emu slides into frame (whoosh)", G.whoosh(0.45, rr(), 0.25, 300, 1800, 0.8, 0.12, 0.1), -18, p=0.4)
-    add(5.17, "blink_pop", "emu blinks on 'birds' (cartoon pop)", modal(0.2, [(1400, 1, 0.03), (2800, 0.3, 0.015)], rr()) * np.linspace(1, 1, ns(0.2)), -16)
-    add(T.SHOT[2][0], "stars", "dazed crew: cartoon 'tweety' stars circling", cartoon_stars(1.3, rr()), -18, p=-0.1)
-    add(5.62, "hat_emu_steps", "emu struts past in a stolen slouch hat", footfalls(1.3, rr(), 2.2, 1, 0.8, dry=True), -15, p=0.0)
-    add(6.05, "smug_grunt", "the emu's smug grunt", emu_grunt(rr(), 1.0, 0.32), -12, p=0.2)
-    add(T.FLASH - 0.55, "flash_whoosh", "whoosh into the white flash (title hit)", whoosh_flash(rr()), -10)
+    a, b = S[11][0] + 1.4, S[12][0]
+    r = rr()
+    add(a, "flies", "flies buzzing in the July heat ('in the heat')", flies(b - a, r), -24, p=0.2)
 
-    # ---------------- shot 4: emus arrive, eat, fence falls
-    s4 = T.SHOT[4][0]
-    add(s4, "herd_rumble", "a long line of emus coming over the rise: rolling thunder of feet", footfalls(1.3, rr(), 2.0, 30, 0.8), -12)
-    add(13.0, "munching", "emus eating the crop", munch(1.5, rr(), 18), -14, p=0.1)
-    add(14.45, "fence_push", "emus press against the wire (strain creak)", G.creak(0.5, rr(), 120, 60, G.WOOD, noise=0.08), -14, p=-0.2)
-    for k, (tm, f) in enumerate([(T.FENCE_T, 160), (T.FENCE_T + 0.07, 210), (T.FENCE_T + 0.13, 140)]):
-        add(tm, "wire_twang", "fence wire snaps and twangs", wire_twang(rr(), f), -10, p=-0.4 + 0.4 * k)
-    add(T.FENCE_T + 0.03, "posts_fall", "fence posts crack and slam down", G.wood_crack(rr()), -6)
-    add(T.FENCE_T + 0.1, "fence_dust", "dust cloud", dust_puff(rr(), 1.0), -16)
-    add(T.FENCE_T - 0.3, "emu_thunder", "emus barge through onto the road", footfalls(1.6, rr(), 2.4, 7, 1.0), -12)
+    a, b = VT["banned"], S[27][0]
+    r = rr()
+    add(a, "amb_after_ban", "silence on the square after the ban: only wind and a flag", bed(b - a + 0.3, 0.05, 0.3, [G.breeze(b - a + 0.3, r, 0.6, 0.2, 800), pan(G.flag_flutter(b - a + 0.3, r) * 0.08, 0.4)]), -30, "bed")
 
-    # ---------------- shot 5-6: farmers, army arrives
-    add(18.0, "fist_shake", "farmer shakes his fist (cloth swish)", G.whoosh(0.5, rr(), 0.15, 600, 2500, 0.8, 0.15, 0.2), -20, p=-0.3)
-    add(19.36, "mg_sting", "'Machine guns.': a single cocking clack", cock(rr()), -10)
-    a = T.SHOT[6][0]
-    eng = engine(5.0, rr(), [(0, 900), (1.0, 1100), (1.3, 700), (1.6, 500), (5, 480)], [(0, 0.8), (1.2, 0.6), (1.4, 0.2), (5, 0.2)])
-    eng *= np.interp(tt(5.0), [0, 0.3, 1.4, 4.2, 5.0], [0.3, 1.0, 0.9, 0.5, 0.0])
-    add(a, "truck_arrive", "army truck rolls up the dirt road and idles", pan(eng, 0.4) * np.array([[0.8], [1.0]]), -10)
-    add(a + 1.05, "truck_brake", "brakes squeal, truck stops", brake(rr()), -14, p=0.2)
-    add(21.6, "truck_stop", "truck settles on its springs (creak + clunk)", thump(rr(), 55, 0.5, 0.8), -14)
-    add(21.65, "boots_down", "crew jumps down onto the road", G.boot(rr()) + np.pad(G.boot(rr()), (ns(0.14), 0))[: ns(0.22)], -16)
-    add(22.9, "guns_set", "two Lewis guns set down on their tripods", np.pad(thump(rr(), 90, 0.4, 1.0), (0, ns(0.4))) + np.pad(thump(rr(), 95, 0.4, 1.0), (ns(0.4), 0)), -14, p=-0.1)
-    for k in range(4):
-        add(23.95 + k * 0.17, "crates", "ammunition crates stacked: 'ten thousand rounds'", thump(rr(), 70 + 8 * k, 0.4, 1.2), -13, p=0.15)
+    a, b = S[27][0], S[30][0]
+    d = b - a
+    r = rr()
+    add(a, "amb_mountains", "the Vosges: mountain wind in firs, larks and blackbirds (shots 27-29)",
+        bed(d, 0.6, 0.4, [G.breeze(d, r, 1.2, 0.2, 1100), pan(G.bird_chirps(d, r, 0.3, "blackbird") * 0.05, -0.4), pan(G.bird_chirps(d, r, 0.5, "sparrow") * 0.04, 0.5)]), -27, "bed")
+    a, b = S[30][0], S[31][0]
+    d = b - a
+    r = rr()
+    add(a, "amb_sept", "September by the chapel: golden wind, falling leaves, crickets", bed(d, 0.6, 0.6, [G.breeze(d, r, 0.9, 0.18, 800), leaves(d, r, 0.25),
+                                                                                                         G.crickets(d, r, 3) * 0.02]), -28, "bed")
+    a, b = S[31][0], S[35][0]
+    d = b - a
+    r = rr()
+    add(a, "amb_dusk", "the town at dusk: evening swifts, a distant dog, quiet (shots 31-34)",
+        bed(d, 0.5, 0.3, [G.breeze(d, r, 0.6, 0.15, 800), pan(swifts(d, r, 0.9) * 0.07, 0.3), murmur(d, r, 4, 0.05)]), -30, "bed")
+    a = S[35][0]
+    d = T.DUR - a
+    r = rr()
+    add(a, "amb_final", "golden lane, then the whole town dancing again on 'Strasbourg'", bed(d, 0.4, 0.4, [G.breeze(d, r, 0.8, 0.2, 900), pan(swifts(d, r, 1.0) * 0.07, -0.3)]), -29, "bed")
 
-    # ---------------- shot 7: day one, the flock splits
-    add(26.2, "burst_day1", "Lewis gun opens up: 7 rounds", burst(rr(), [0.0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.96]), -2, p=0.05, send=0.18)
-    add(26.3, "scatter", "130 emus explode in every direction: thunder of feet", footfalls(2.8, rr(), 2.6, 40, 1.0), -8)
-    add(26.45, "squawks", "startled emu grunts", sum(np.pad(emu_grunt(rr(), 1.0 + 0.2 * k, 0.25), (ns(0.2 * k), ns(0.8 - 0.2 * k))) for k in range(4)), -14, p=0.3)
-    add(26.5, "feathers", "feathers flutter", flap(rr(), 4, 10), -22, p=-0.3)
-    add(27.75, "run_past", "emus run past the lens", footfalls(1.6, rr(), 3, 12, 1.0), -10)
+    # ================= shot 1: aerial
+    r = rr()
+    big = bell(F_BIG, 0.9, r, 6.0, 1.6)
+    add(0.15, "cathedral_bell", "the cathedral's great bell tolls over the town (distant)", big, -14, p=-0.15, send=0.3)
+    add(2.35, "cathedral_bell2", "second toll", bell(F_BIG, 0.8, rr(), 5.0, 1.8), -17, p=-0.15, send=0.3)
+    add(1.7, "crane_whoosh", "the camera sinks over the roofs", whoosh(rr(), 2.0, 1.3, 200, 1500), -22)
 
-    # ---------------- shot 8-9: dam ambush, jam
-    add(29.6, "column", "a thousand emus walk in to drink", footfalls(3.6, rr(), 1.4, 40, 0.6), -16, p=0.3)
-    add(31.3, "drinking", "emus drinking at the water", lp(munch(2.0, rr(), 10), 2500), -24, p=0.3)
-    add(32.6, "cock_dam", "the gunner readies the gun", cock(rr()), -12)
-    add(33.83, "burst_dam", "the gun fires 5 rounds", burst(rr(), [0.0, 0.1, 0.2, 0.3, 0.4]), -2, send=0.18)
-    add(34.56, "jam", "...and jams: dud click, spring sproing, stuck bolt clank, dead clicks", gun_jam(rr()), -4)
-    add(34.9, "emus_look", "emus at the water lift their heads (grunt)", emu_grunt(rr(), 0.9, 0.3), -18, p=0.5)
+    # ================= shot 2: Troffea steps out and starts to dance
+    add(3.92, "door_creak", "Frau Troffea opens her door (small wooden door creak + latch)",
+        np.concatenate([modal(0.12, [(1900, 0.6, 0.01), (3400, 0.3, 0.006)], rr()), G.creak(0.6, rr(), 150, 110, G.WOOD)]), -16, p=-0.25)
+    add(4.05, "troffea_walk", "her steps across the cobbles", walk(1.45, rr(), 1.9, 0.7), -15, p=-0.1)
+    add(6.3, "first_taps", "the first hesitant hops, then dancing", dance_taps(1.53, rr(), 2.2, 0.9, 0.0, 0.7), -12)
 
-    # ---------------- shot 10-13: truck chase
-    a = T.SHOT[10][0]
-    add(a + 0.15, "clamp", "gun clamped onto the truck bed: wrench ratchet + clanks",
-        np.concatenate([G.rattle(0.35, rr(), 25, None, False), modal(0.3, [(620, 1, 0.05), (1500, 0.6, 0.03)], rr())]), -12)
-    add(36.35, "engine_start", "engine cranks and catches", engine(0.7, rr(), [(0, 180), (0.45, 260), (0.7, 900)], [(0, 0.3), (0.6, 1.0)]) * np.linspace(0.4, 1, ns(0.7)), -12)
-    a, b = T.SHOT[11][0], T.SHOT[14][0]
-    dur = b - a
-    rpm = [(0, 1500), (2, 1900), (3.5, 2200), (5.7, 2100), (6.0, 1800), (9.2, 1700)]
-    eng = engine(dur, rr(), rpm, [(0, 0.9), (5.6, 1.0), (5.8, 0.6), (9.2, 0.6)], 1.0)
-    eng *= np.interp(tt(dur), [0, 0.2, 5.6, 5.75, dur], [0.6, 1.0, 1.0, 0.45, 0.4])
-    add(a, "truck_chase", "the truck roars along the rutted road, body rattling", st(eng), -8)
-    for tk in [40.62, 40.98, 41.3, 41.72, 42.1]:
-        add(tk, "bump", "truck slams through a rut (suspension crash)", thump(rr(), 48, 0.5, 1.4), -8, p=0.0)
-    add(37.2, "emus_run", "emus running beside the truck", footfalls(5.4, rr(), 3, 14, 0.9), -12, p=-0.3)
-    add(40.2, "burst_truck", "gunner sprays wildly: 14 rounds", burst(rr(), [k * 0.15 + rng(k).uniform(-0.02, 0.02) for k in range(14)], 1.0, 0.8), -3, send=0.15)
-    for k, tm in enumerate([40.55, 41.15, 41.6]):
-        add(tm, "ricochet", "miss: bullet ricochet whine", ricochet(rr()), -14, p=[-0.6, 0.5, -0.2][k])
-    add(41.45, "yelp", "the gunner yelps on a bump", G.oof(rr(), "oof"), -12, p=0.1)
-    add(42.75, "flap", "emu flaps its tiny useless wings", flap(rr(), 12, 7.5), -16, p=0.1)
-    add(45.22, "zip", "...it doesn't need to: the emu zips off (cartoon zip + whoosh)", zip_off(rr()), -8, p=0.3)
-    add(45.25, "dust_kick", "dust kicked up", dust_puff(rr(), 0.8), -16, p=0.2)
+    # ================= shots 3-7: alone, no music, she does not stop
+    a = S[3][0]
+    add(a, "troffea_dance3", "her dance steps (the only rhythm: 'No music')", dance_taps(S[4][0] - a, rr(), 2.6, 1.0, 0.0, 0.8), -10)
+    add(a + 0.3, "neighbours_whisper", "the baker and a neighbour whisper", pan(whisper(2.8, rr()), 0.4), -20)
+    add(VT["noReason"] + 0.1, "gasp", "the neighbour gasps", G.oof(rr(), "oh", 210, 1.15), -20, p=0.4)
+    a = S[4][0]
+    add(a, "troffea_dance4", "dancing, hours", dance_taps(S[6][0] - a, rr(), 2.6, 0.9, 0.0, 0.6), -12)
+    add(S[5][0] - 0.15, "time_whoosh", "time-lapse whoosh into night", whoosh(rr(), 0.5, 0.3, 200, 2500), -20)
+    a = S[6][0]
+    add(a, "troffea_feet_blood", "close on her feet: heavier, wet steps", dance_taps(S[7][0] - a, rr(), 2.4, 1.0, 1.0, 0.3), -9)
+    add(a + 0.2, "pain_breath", "she breathes through the pain", pant(1.1, rr(), 1.4, 1.3), -18)
+    a = S[7][0]
+    add(a, "troffea_dance7", "she keeps dancing, wiping her brow", dance_taps(S[8][0] - a, rr(), 2.2, 0.9, 0.4, 0.6), -12)
+    add(a + 0.2, "pant7", "exhausted panting", pant(1.0, rr(), 1.6, 1.3), -19)
+    add(S[8][0] + 0.2, "troffea_dance8", "Troffea at the head of the lane", dance_taps(3.0, rr(), 2.3, 0.8, 0.2, 0.6), -16, p=0.1)
 
-    # ---------------- shot 14-16: retreat, verdict, refusals
-    a = T.SHOT[14][0]
-    eng = engine(4.0, rr(), [(0, 1300), (4, 1500)], [(0, 0.7), (4, 0.7)], 0.8)
-    eng = lp(eng, 1400) * np.interp(tt(4.0), [0, 0.4, 4.0], [0.7, 1.0, 0.15])
-    add(a, "truck_leave", "the truck drives away into the sunset", pan(eng, 0.0), -16)
-    add(52.55, "salute", "the major snaps a salute (cloth snap)", G.whoosh(0.3, rr(), 0.08, 800, 3000, 0.7, 0.08, 0.3), -20, p=-0.2)
-    add(53.65, "emu_nod", "the emu nods (proud grunt)", emu_grunt(rr(), 0.85, 0.4), -14, p=0.2)
-    add(54.75, "puff", "chest puffs up", G.whoosh(0.35, rr(), 0.2, 200, 900, 0.7, 0.1, 0.0), -18, p=0.2)
-    for k, t0 in enumerate([58.74, 59.95, 60.55]):
-        add(t0 - 0.12, "letter", f"refusal letter {k + 1} pops up (paper)", paper(rr(), 0.25), -18, p=0.1)
-        add(t0, "stamp", f"'NO' stamp {k + 1} slams down", stamp(rr()), -6)
-    add(61.76, "sigh", "the farmer sighs, defeated", sigh(rr()), -14, p=-0.1)
-    add(57.0, "pecks", "emu pecks beside the mailbox", munch(4.5, rr(), 2.5), -22, p=0.4)
+    # ================= shot 9: the chronicler
+    a = S[9][0]
+    add(a + 0.15, "quill", "the chronicler's quill scratches across the page", quill(1.6, rr()), -14, p=-0.3)
+    add(a + 1.4, "page", "he turns the page", page_turn(rr()), -20, p=-0.3)
 
-    # ---------------- shot 17-18: coat of arms, undefeated
-    add(T.SHOT[17][0] + 0.25, "arms_ding", "coat-of-arms reveal shimmer", fanfare_hit(rr()), -16)
-    add(65.85, "undefeated_puff", "'Undefeated.': the emu puffs up, starburst", G.whoosh(0.4, rr(), 0.1, 300, 2000, 0.8, 0.15, 0.2) + np.pad(modal(0.3, [(900, 1, 0.08), (1800, 0.5, 0.04)], rr()), (0, ns(0.1))), -10)
-    add(66.9, "crane_whoosh", "camera cranes up over the field", G.whoosh(2.0, rr(), 1.1, 200, 1200, 1.0, 0.6, 0.05), -20)
+    # ================= shot 10-11: hundreds, heat, begging
+    add(S[10][0] - 0.3, "swell_whoosh", "camera rises over hundreds of dancers", whoosh(rr(), 1.0, 0.6, 200, 2000), -22)
+    a = S[11][0]
+    add(VT["begging"] + 0.1, "beg_voices", "a dancer begs: breathy 'oh... oh...'", seq([(0.45 * k, G.oof(rr(), "oh", 205, 1.15)) for k in range(3)], 1.6), -16, p=0.15)
+    add(VT["heat"] + 0.1, "heat_pant", "heavy breathing in the heat", pant(1.2, rr(), 1.7, 1.1), -18, p=-0.1)
+
+    # ================= shot 12-15: physicians
+    a = S[12][0]
+    for k in range(3):
+        add(a + 0.05 + k * 0.08, f"phys_walk{k}", "the physicians' measured steps", walk(2.2, rr(), 1.5, 0.9), -17, p=-0.3 + 0.3 * k)
+        add(a + 0.2 + k * 0.1, f"gown{k}", "heavy black gowns swish", swish(rr(), 2.0, 300, 2000) * 0.5, -24, p=-0.3 + 0.3 * k)
+    a = S[13][0]
+    add(a + 0.25, "flask", "the physician raises the urine flask (glass clink, liquid)", glass_clink(rr()), -14, p=0.1)
+    add(a + 0.35, "slosh", "liquid swirls in the flask", slosh(rr(), 0.8), -20, p=0.1)
+    add(VT["hotBlood"] - 0.35, "hmm", "a knowing 'hmm'", G.oof(rr(), "oof", 105, 0.95), -20, p=0.1)
+    add(VT["more"] - 0.15, "finger", "finger raised (cloth flick)", whoosh(rr(), 0.3, 0.1, 800, 3000), -20)
+    add(VT["dancing"] - 0.1, "laugh_whoosh", "...'Dancing.' (sleeve flourish)", whoosh(rr(), 0.4, 0.15, 500, 3000), -18)
+
+    # ================= shot 16: guild hall doors
+    add(35.1, "doors", "the councillor unlocks the guild hall: lock, groaning oak doors swing open, hit the stops", door_open(rr(), 1.0), -8, p=0.3, send=0.15)
+    add(35.75, "keys", "keys jingle on the ring", G.rattle(0.35, rr(), 40, None, False), -20, p=0.3)
+
+    # ================= shot 17: the stage is built
+    a = S[17][0]
+    add(a + 0.2, "planks", "planks dropped onto the trestles", plank_drop(rr(), 5, 1.2), -12, p=-0.2)
+    add(a + 0.1, "saw", "a hand saw in the background", saw(1.2, rr()), -24, p=0.5)
+    for k, (tm, p) in enumerate([(37.4, -0.35), (37.8, 0.35), (38.1, 0.0)]):
+        add(tm, f"hammer{k}", "carpenter's hammer drives a nail into the stage", G.hammer_hit(rr(), 1.0), -6, p=p)
+    for tm in [36.95, 37.15, 37.6, 38.0]:
+        add(tm, "hammer_bg", "second carpenter's lighter blows", G.hammer_hit(rr(), 0.5), -15, p=0.4)
+
+    # ================= shot 18: musicians hired
+    add(VT["hired"] + 0.2, "coins", "the councillor pays the musicians from his purse (silver pfennigs)", coin_jingle(rr(), 0.6), -10, p=0.1)
+    add(VT["hired"] + 0.5, "bag_fill", "the piper fills his bag (air hiss)", lp(hp(np.random.default_rng(3).standard_normal(ns(0.5)), 300), 3000) * np.sin(np.pi * tt(0.5) / 0.5), -24, p=0.2)
+
+    # ================= shot 19-23: band plays; pros dance; more join
+    add(VT["pro"] - 0.1, "pro_steps", "the professional dancers' crisp steps on the stage planks", seq([(k * 0.225, G.stroll_step(rr(), 0.2) * 0.8) for k in range(8)], 2.0), -14, p=0.0)
+    add(VT["pro"] + 0.4, "hey", "a professional dancer shouts 'hei!'", G.hurrah(rr(), 180, 1.1), -18, p=0.2)
+    add(VT["joined"] + 0.2, "joiners", "more people come running from the lane", crowd_feet(1.4, rr(), 20, 3.0, None, None, 0, 14), -14)
+
+    # ================= shot 24: one collapses
+    tc = VT["collapsed"] + 0.45
+    add(tc - 0.05, "collapse", "a dancer collapses onto the cobbles", body_fall(rr()), -6, p=-0.15)
+    add(tc + 0.05, "collapse_dust", "dust puff", dust_puff(rr(), 0.9), -18, p=-0.15)
+    add(tc + 0.15, "gasp_crowd", "the onlookers gasp", crowd_gasp(rr(), 8), -14, p=0.1, send=0.15)
+
+    # ================= shot 25-26: herald, ban
+    a = S[25][0]
+    add(a + 0.1, "handbell", "the herald rings his handbell", handbell(rr(), 6, 6.5), -12, p=0.35, send=0.2)
+    add(a + 1.0, "scroll", "he unrolls the proclamation", scroll_unroll(rr()), -16, p=0.35)
+    add(VT["banned"] - 0.04, "seal", "'BANNED.': the seal slams into the wax, music and dancing stop dead", seal_slam(rr()), -2, p=0.0, send=0.25)
+    add(VT["banned"] + 0.15, "crowd_stops", "the crowd stops: shuffles and a murmur", crowd_gasp(rr(), 6) * 0.6, -20, send=0.2)
+
+    # ================= shot 27-28: the wagon into the mountains
+    a, b = S[27][0], 57.3
+    d = b - a
+    wenv = np.interp(tt(d), [0, 0.4, 56.0 - a, 57.0 - a, d], [0.6, 1.0, 1.0, 0.25, 0.0])
+    add(a, "wagon", "the wagon rumbles up the stony mountain road: wheels, axle creaks, load rattle", wagon(d, rr(), 1.0) * wenv, -15, p=0.1)
+    add(a, "horse", "the draught horse's hooves on the dirt road", hooves(d, rr(), 1.7)[: len(wenv)] * wenv, -15, p=-0.1)
+    add(57.15, "snort", "the horse snorts as the wagon stops at the chapel", horse_snort(rr()), -18, p=-0.2)
+    add(VT["shrine"] + 0.1, "chapel_bell", "the little bell of St. Vitus' chapel", bell(F_SMALL, 0.7, rr(), 3.5, 1.0), -10, p=0.25, send=0.25)
+    add(VT["shrine"] + 1.15, "chapel_bell2", "second ring", bell(F_SMALL, 0.6, rr(), 3.0, 1.0), -13, p=0.25, send=0.25)
+
+    # ================= shot 29: red shoes
+    add(VT["shoes"] + 0.1, "shoes_cloth", "the priest holds out the little red shoes (cloth rustle)", swish(rr(), 0.5, 600, 4000), -22, p=0.1)
+    add(58.6, "trof_relief", "Troffea's slow, relieved steps (soft grass)", lp(dance_taps(0.9, rr(), 1.4, 0.5, 1.0, 0.8), 2500), -18)
+    add(58.5, "relief_sigh", "a relieved breath", sigh(rr(), 1.0, 1.25), -18)
+
+    # ================= shot 30: September
+    add(60.2, "slow_dance", "the last dancers slowing in the grass", lp(dance_taps(1.6, rr(), 2.0, 0.6, 1.0, 0.4, 0.03, 0.8), 2200), -20)
+    add(61.85, "sit_down", "Troffea sits down in the grass", swish(rr(), 0.5, 300, 2500), -20)
+    add(62.15, "final_sigh", "she exhales", sigh(rr(), 1.2, 1.25), -17)
+
+    # ================= shot 31-34: mysteries
+    add(S[31][0] + 0.4, "dusk_bell", "evening bell from the cathedral (far)", bell(F_BIG, 0.7, rr(), 4.5, 2.4), -18, p=-0.4, send=0.3)
+    a = S[32][0]
+    add(a, "hysteria", "a frantic knot of dancers: fast stamping, cries", crowd_feet(S[33][0] - a + 0.2, rr(), 12, 3.2, None, None, 0, 12), -12)
+    add(a + 0.2, "hysteria_cries", "manic cries", seq([(0.3 * k, G.whoa(rr())) for k in range(3)], 1.6), -18)
+    a = S[33][0]
+    add(a + 0.25, "bread", "the baker breaks open the rye loaf", bread_break(rr()), -12, p=-0.2)
+    a = S[34][0]
+    add(a + 0.3, "tired_sighs", "worn-out people by the well sigh", seq([(0.0, sigh(rr(), 1.1, 1.0)), (0.7, sigh(rr(), 1.0, 1.25) * 0.7)], 1.8), -20, p=-0.2)
+    add(a + 1.1, "well_drip", "a drip in the well bucket", modal(0.3, [(1300, 1, 0.04), (2600, 0.3, 0.02)], rr()), -24, p=0.3)
+
+    # ================= shot 35: the end
+    a = S[35][0]
+    add(a + 0.4, "final_crane", "the camera cranes up the golden lane", whoosh(rr(), 2.2, 1.4, 200, 1400), -22)
+    add(71.3, "one_tap", "the red shoe taps once on 'summer'", cobble_step(rr(), 1.0, 0.0), -8)
+    tstr = VT["stras"] - 0.05
+    d = T.DUR - tstr
+    fenv = np.interp(tt(d), [0, 0.15, d - 0.6, d - 0.48, d], [0.0, 1.0, 1.0, 0.0, 0.0])
+    add(tstr, "city_dances", "the whole town dances again, stamping on the beat (stops dead with the music)",
+        crowd_feet(d, rr(), 250, 2.3, fenv, (70.5 - tstr, 0.45), 0.5, 26), -16, send=0.12)
+    add(tstr + 0.1, "city_voices", "whoops and calls", murmur(d - 0.6, rr(), 8, 1.0, 1.3), -26, send=0.15)
     return C
+
+
+F_BIG = 98.0       # cathedral bell, around G2
+F_SMALL = 740.0    # chapel bell
 
 
 def render(v_ref):
@@ -467,7 +647,17 @@ def render(v_ref):
             if b > a:
                 wet[a:b] += c.send * x.mean(0)[a - i:b - i]
         c.measured = c.applied
-    ir = make_ir(1.1, 11, pre=0.03, hf=1.6, early=[(0.09, 0.4, -0.5), (0.21, 0.3, 0.6)])  # open field: far tree-line slap
+    ir = make_ir(1.3, 11, pre=0.02, hf=1.5, early=[(0.04, 0.4, -0.5), (0.09, 0.35, 0.6), (0.15, 0.25, -0.2)])  # stone houses
     out += convolve_st(wet, ir)[:, :N]
     out = hp(out, 28, 2)
+    # dead stop at the end with the music
+    e0 = ns(75.05)
+    out[:, e0:] *= np.linspace(1, 0, N - e0)[None, :]
     return out, C
+
+
+if __name__ == "__main__":
+    import time
+    t = time.time()
+    C = cues()
+    print(len(C), "cues built in", round(time.time() - t, 1), "s")

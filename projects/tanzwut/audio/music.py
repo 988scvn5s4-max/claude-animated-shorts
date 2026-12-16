@@ -1,40 +1,49 @@
-# Original score for "The Emu War" (composed and synthesized here): a cocky little military march in G major
-# ("The Emu March", own 4-bar theme) that keeps getting beaten by the birds. Sections follow the picture:
-# hook fanfare -> sad slide on "And lost." | pastoral farm (pluck + whistle) | emu-arrival tension, crash on the fence |
-# farmers' march builds to "Machine guns." | full comic army march | day one scatters | dam suspense -> gun -> jam bwomp |
-# truck galop chase | music-box hope, cut on "Unluckily" | slow defeated march (minor) | noble chorale for the major |
-# three flat stabs on the refusals + trombone fall | triumphant coat-of-arms anthem ending on "Undefeated."
+# Original score for "Die Tanzwut - Strasbourg 1518" (composed and synthesized here): an own 8-bar dance tune in
+# D dorian ("Troffea's Reigen") for shawm/bagpipe chanter over a drone, tabor, Landsknecht drum and lute.
+# Story arc: eerie drone + bell-like glass under the opening | "No music." -> almost nothing, only a heartbeat pulse |
+# the pulse grows with the crowd | dry plucked "scholars" cue for the physicians | two hits on "More. / Dancing." |
+# building groove (council, guild halls, stage) | full diegetic band on the square (pipers enter on "pipers", drums on
+# "drummers") | dead stop on "banned" | hushed pilgrimage (recorder + lute) in the mountains, a fading September |
+# three questions | the tune returns for the last line and stops dead on the final beat.
 import numpy as np
-from dsp import SR, ns, rng, dbg, lp, hp, pan, st, place, make_ir, convolve_st, integrated, ramp
+from dsp import SR, TAU, ns, tt, rng, dbg, lp, hp, bp, peq, pan, st, place, make_ir, convolve_st, integrated, ramp, phase, \
+    modal, smooth_noise, fades
 import instruments as I
 import timeline as T
 
 N = ns(T.DUR)
 F = I.m2f
-R = rng(1932)
+R = rng(1518)
+VT = T.VT
 
 
 def _r():
     return rng(int(R.integers(1 << 30)))
 
 
-# theme: (beat offset in quarters, length in quarters, midi) - 4 bars of 4/4, G major
-THEME = [(0, 1, 74), (1, 0.5, 71), (1.5, 0.5, 74), (2, 1, 79), (3, 1, 74),
-         (4, 1, 76), (5, 0.5, 72), (5.5, 0.5, 76), (6, 2, 79),
-         (8, 1, 78), (9, 1, 76), (10, 1, 74), (11, 1, 72),
-         (12, 1, 71), (13, 1, 69), (14, 2, 67)]
-PROG = ["G", "C", "D7", "G"]
-CH = {  # oom (bass root, fifth), pah (after-beat chord tones), pad
-    "G": dict(oom=[43, 38], pah=[59, 62, 67], pad=[55, 59, 62, 67]),
-    "C": dict(oom=[36, 43], pah=[60, 64, 67], pad=[48, 55, 60, 64]),
-    "D7": dict(oom=[38, 45], pah=[60, 62, 66], pad=[50, 54, 57, 60]),
-    "Em": dict(oom=[40, 47], pah=[59, 64, 67], pad=[52, 55, 59, 64]),
-    "Am": dict(oom=[45, 40], pah=[60, 64, 69], pad=[45, 52, 57, 60]),
-    "Gm": dict(oom=[43, 38], pah=[58, 62, 67], pad=[55, 58, 62, 67]),
-    "Cm": dict(oom=[36, 43], pah=[60, 63, 67], pad=[48, 55, 60, 63]),
-    "D": dict(oom=[38, 45], pah=[57, 62, 66], pad=[50, 54, 57, 62]),
-    "Eb": dict(oom=[39, 46], pah=[58, 63, 67], pad=[51, 55, 58, 63]),
-}
+# tune in eighths: (start, length, midi); A = bars 1-4, B = bars 5-8 (bar = 8 eighths)
+TUNE = [(0, 1, 69), (1, 1, 69), (2, 1, 74), (3, 1, 72), (4, 1, 69), (5, 1, 67), (6, 2, 69),
+        (8, 1, 65), (9, 1, 67), (10, 1, 69), (11, 1, 72), (12, 1, 71), (13, 1, 69), (14, 2, 67),
+        (16, 1, 69), (17, 1, 69), (18, 1, 74), (19, 1, 76), (20, 1, 77), (21, 1, 76), (22, 1, 74), (23, 1, 72),
+        (24, 1, 69), (25, 1, 67), (26, 1, 65), (27, 1, 64), (28, 4, 62),
+        (32, 1, 74), (33, 1, 74), (34, 1, 76), (35, 1, 77), (36, 2, 76), (38, 2, 74),
+        (40, 1, 72), (41, 1, 72), (42, 1, 74), (43, 1, 76), (44, 2, 74), (46, 2, 72),
+        (48, 1, 69), (49, 1, 72), (50, 1, 74), (51, 1, 72), (52, 1, 69), (53, 1, 67), (54, 1, 65), (55, 1, 67),
+        (56, 2, 69), (58, 1, 67), (59, 1, 64), (60, 4, 62)]
+BASS = {0: (38, 45), 1: (36, 43), 2: (38, 45), 3: (38, 45), 4: (38, 45), 5: (36, 43), 6: (41, 36), 7: (38, 45)}
+
+
+def tune(t0, e, bars, transpose=0, shift_to=None):
+    """notes of the given bars (1-based) as (t, dur, midi); e = eighth length. shift_to: place the first chosen bar there"""
+    out = []
+    first = min(bars) - 1
+    for (s, d, m) in TUNE:
+        b = s // 8 + 1
+        if b not in bars:
+            continue
+        ss = s - first * 8 if shift_to is None else s - (b - 1) * 8 + shift_to[b] * 8
+        out.append((t0 + ss * e, d * e, m + transpose))
+    return out
 
 
 class Band:
@@ -48,82 +57,129 @@ class Band:
         place(self.tr[name], pan(x, p) if np.ndim(x) == 1 else x, t, g)
 
 
-def theme_notes(t0, q, bars=(1, 2, 3, 4), transpose=0, minor=False):
-    out = []
-    for (b, d, m) in THEME:
-        bar = int(b // 4) + 1
-        if bar not in bars:
-            continue
-        mm = m + transpose
-        if minor and (mm % 12) in (11, 4):      # B -> Bb, E -> Eb : G minor colour
-            mm -= 1
-        out.append((t0 + b * q, d * q, mm))
-    return out
+# ================================================================ instruments
+def reed(f, dur, vel=0.7, r=None, rel=0.035, vib=9.0, bright=1.0, kind="shawm"):
+    """double-reed chanter (shawm / bagpipe): buzzy additive spectrum, nasal formants, tongued scoop"""
+    r = r or rng(0)
+    n = ns(dur + rel)
+    t = np.arange(n) / SR
+    att = 0.012 if kind == "shawm" else 0.004          # bagpipe: no tonguing, notes change instantly
+    env = I._env(n, att, ns(dur), rel, 1.0)
+    cents = (-35 if kind == "shawm" else -12) * np.exp(-t / 0.018) + vib * np.clip((t - 0.15) / 0.2, 0, 1) * np.sin(TAU * 5.3 * t + r.uniform(0, TAU))
+    cents += 5 * smooth_noise(n, r, 4.0)
+    ph = phase(f * 2 ** (cents / 1200))
+    K = max(1, int(min(40, 9000 / f)))
+    y = np.zeros(n)
+    for k in range(1, K + 1):
+        ak = k ** -0.55 * (1.0 if k % 2 else 0.8) / (1 + (k * f / (3500 * bright)) ** 2)
+        y += ak * np.sin(k * ph + r.uniform(0, TAU))
+    y = peq(y, 1250, 7, 1.4)
+    y = peq(y, 2900, 5, 1.8)
+    y = hp(y, 220)
+    nz = r.standard_normal(n)
+    y += bp(nz, f, min(f * 6, 12000), 1) * 0.04 * env
+    return y * env * vel * 0.25
 
 
-def lead(b, name, notes, vel, fn="fife", p=0.0, gate=0.88):
+def drone(freqs, dur, vel=0.5, r=None, att=0.6, rel=0.6, bag=0.04):
+    """bagpipe drones: naive pulse waves (rich, reedy), lowpassed, slow bag-pressure wobble"""
+    r = r or rng(0)
+    n = ns(dur + rel)
+    t = np.arange(n) / SR
+    env = np.ones(n)
+    a = ns(att)
+    env[:a] = ramp(a)
+    d = ns(dur)
+    env[d:] *= ramp(n - d)[::-1]
+    pres = 1 + bag * smooth_noise(n, r, 1.5)
+    y = np.zeros(n)
+    for f in freqs:
+        ph = (np.cumsum(f * pres ** 0.2 / SR) + r.uniform(0, 1)) % 1.0
+        y += np.where(ph < 0.32, 1.0, -0.47) + 0.3 * (2 * ph - 1)
+    y = lp(y, 2600, 2)
+    y = peq(y, 900, 5, 1.2)
+    y = hp(y, 60)
+    return y * env * pres * vel * 0.18
+
+
+def tabor(vel=0.7, r=None, rim=False):
+    """medieval tabor: small two-headed drum with a single snare gut (less sizzle than a field snare)"""
+    r = r or rng(0)
+    x = I.snare(vel, r, dur=0.26, tune=1.12 if rim else 0.82, snappy=0.42)
+    return lp(x, 7500)
+
+
+def bigdrum(vel=0.8, r=None, f=58):
+    """Landsknecht drum: deep, loose head, felt beater"""
+    r = r or rng(0)
+    t = tt(0.9)
+    y = modal(0.9, [(f, 1.0, 0.32), (f * 1.58, 0.45, 0.16), (f * 2.13, 0.25, 0.09), (f * 2.65, 0.12, 0.06)], r, 0.12, 0.03)
+    y += lp(r.standard_normal(len(t)), 500) * np.exp(-t / 0.012) * 0.8
+    return fades(y * vel, 0.0005, 0.08)
+
+
+def bell(f, vel=0.6, r=None, dur=5.0, dist=1.0):
+    """church bell: hum, prime, minor tierce, quint, nominal + upper partials, strike transient"""
+    r = r or rng(0)
+    t = tt(dur)
+    parts = [(0.5, 0.6, 3.5), (1.0, 0.8, 2.2), (1.19, 0.55, 1.6), (1.5, 0.35, 1.1), (2.0, 0.7, 1.2), (2.5, 0.25, 0.6),
+             (2.67, 0.3, 0.5), (3.0, 0.15, 0.4), (4.0, 0.12, 0.3), (5.33, 0.06, 0.2)]
+    modes = [(f * k * r.uniform(0.998, 1.002), a, tau * dur / 5.0) for k, a, tau in parts]
+    y = modal(dur, modes, r)
+    y *= 1 + 0.08 * np.sin(TAU * 1.3 * t)  # beating
+    y += bp(r.standard_normal(len(t)), 1500, 6000, 1) * np.exp(-t / 0.004) * 0.4
+    if dist > 1:
+        y = lp(y, 6000 / dist)
+    return fades(y * vel, 0.001, 0.3)
+
+
+def glass(f, dur, vel=0.4, r=None):
+    """eerie sustained glassy sine pair with slow beating (opening, red shoes)"""
+    r = r or rng(0)
+    n = ns(dur)
+    t = np.arange(n) / SR
+    env = np.minimum(1, t / (dur * 0.35)) * np.minimum(1, (dur - t) / (dur * 0.45))
+    y = np.sin(TAU * f * t) + 0.6 * np.sin(TAU * f * 1.004 * t + 1) + 0.15 * np.sin(TAU * 2 * f * t)
+    return y * np.clip(env, 0, 1) ** 1.5 * vel
+
+
+def lute(b, t, m, vel=0.6, p=-0.25, dur=0.8):
+    b.add("lute", I.pluck(F(m), vel * R.uniform(0.92, 1.05), _r(), dur=dur, bright=0.55, pos=0.13), t + R.normal(0, 0.004), p)
+
+
+def pad(b, t, notes, dur, vel=0.4, att=0.8, rel=1.0, warm=900):
+    b.add("pad", I.pad([F(m) for m in notes], dur, vel, _r(), att=att, rel=rel, warm=warm), t, 0.0)
+
+
+def melody(b, name, notes, vel, kind="shawm", p=0.1, gate=0.92, oct_=0):
     for (t, d, m) in notes:
-        if fn == "fife":
-            x = I.fife(F(m), d * gate, vel * R.uniform(0.94, 1.04), _r())
-        elif fn == "glock":
-            x = I.glock(F(m), vel * R.uniform(0.92, 1.05), _r())
-        elif fn == "musicbox":
-            x = I.musicbox(F(m), vel * R.uniform(0.92, 1.05), _r())
-        elif fn == "horn":
-            x = I.brass(F(m), d * gate, vel, _r(), "horn", scoop=-15)
-        elif fn == "pluck":
-            x = I.pluck(F(m), vel, _r(), dur=max(0.4, d + 0.3), bright=0.75, pos=0.12)
+        if kind == "recorder":
+            x = I.fife(F(m + oct_), d * gate, vel * R.uniform(0.94, 1.04), _r())
+        else:
+            x = reed(F(m + oct_), d * gate if kind == "shawm" else d * 1.0, vel * R.uniform(0.95, 1.04), _r(), kind=kind)
         b.add(name, x, t, p)
 
 
-def oompah(b, t_bar, chord, q, vel=0.6, pah_vel=0.38, beats=4, tuba_kind="tuba"):
-    c = CH[chord]
-    for k in range(beats):
-        t = t_bar + k * q
-        b.add("tuba", I.brass(F(c["oom"][k % 2]), q * 0.6, vel * (1 if k % 2 == 0 else 0.85), _r(), tuba_kind), t, -0.1)
-        for j, m in enumerate(c["pah"]):
-            b.add("pah", I.brass(F(m), q * 0.3, pah_vel, _r(), "horn", scoop=-12), t + q / 2 + 0.004 * j, 0.3 - 0.12 * j)
+TAB = {"walk": [2, 0, 1, 0, 2, 0, 1, 0], "dance": [3, 0, 1, 1, 2, 0, 1, 1], "fill": [2, 1, 1, 1, 2, 1, 2, 2], "heart": [2, 1, 0, 0, 0, 0, 0, 0]}
 
 
-SN = {"march": [3, 0, 1, 1, 2, 0, 1, 0, 3, 0, 1, 1, 2, 0, 1, 0], "light": [1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 1, 1],
-      "drive": [2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1]}
-
-
-def snare_bar(b, t_bar, q, pat, vel, steps=16):
+def tabor_bar(b, tb, e, pat, vel, steps=8):
     for s in range(steps):
-        v = SN[pat][s]
-        if not v:
-            continue
-        t = t_bar + s * q / 4
-        vv = vel * {1: 0.5, 2: 0.9, 3: 0.95}[v] * R.uniform(0.93, 1.05)
-        if v == 3:
-            b.add("snare", I.snare(vv * 0.4, _r()), t - 0.026, 0.05)
-        b.add("snare", I.snare(vv, _r()), t + R.normal(0, 0.002), 0.05)
+        v = TAB[pat][s]
+        if v:
+            b.add("tabor", tabor(vel * {1: 0.45, 2: 0.8, 3: 1.0}[v] * R.uniform(0.92, 1.05), _r(), rim=(v == 1)), tb + s * e + R.normal(0, 0.003), 0.2)
 
 
-def roll(b, t0, t1, v0, v1, accent=None):
-    for t, v in I.snare_roll(t0, t1, v0, v1, _r()):
-        b.add("snare", I.snare(v, _r(), dur=0.14, buzz=True), t, 0.05)
-    if accent:
-        b.add("snare", I.snare(accent, _r()), t1, 0.05)
-
-
-def stab(b, t, chord, vel=0.9, dur=0.35, fall=0.0, low=True):
-    c = CH[chord]
-    for j, m in enumerate(c["pad"]):
-        b.add("stab", I.brass(F(m + 12 if m < 52 else m), dur, vel, _r(), "stab", scoop=-10, fall=fall), t + 0.003 * j, -0.3 + 0.2 * j)
-    if low:
-        b.add("tuba", I.brass(F(c["oom"][0]), dur + 0.1, vel, _r(), "tuba", fall=fall), t, -0.1)
-
-
-def slide_down(b, t, m0, semis, dur, vel=0.8, name="stab"):
-    """comic trombone 'wah-wah' fall"""
-    x = I.brass(F(m0), dur, vel, _r(), "horn", scoop=-5, fall=semis)
-    b.add(name, x, t, 0.0)
-
-
-def pad(b, t, chord, dur, vel=0.4, att=0.5, rel=0.8, warm=1100):
-    b.add("pad", I.pad([F(m) for m in CH[chord]["pad"]], dur, vel, _r(), att=att, rel=rel, warm=warm), t, 0.0)
+def groove_bar(b, tb, e, bar, vel=0.7, lute_on=True, drum=True, pat="dance"):
+    lo, hi = BASS[bar % 8]
+    if drum:
+        b.add("bigdrum", bigdrum(vel * 0.9, _r()), tb, -0.05)
+        b.add("bigdrum", bigdrum(vel * 0.6, _r()), tb + 4 * e, -0.05)
+    tabor_bar(b, tb, e, pat, vel)
+    if lute_on:
+        for k, m in enumerate([lo + 12, hi + 12, lo + 24, hi + 12]):
+            lute(b, tb + k * 2 * e, m, 0.55 * vel + 0.1, -0.3)
+            lute(b, tb + k * 2 * e + e, m + (7 if k % 2 == 0 else 5), 0.35 * vel, -0.3, 0.4)
 
 
 SECTIONS = []
@@ -137,232 +193,189 @@ def build():
     SECTIONS.clear()
     b = Band()
     S = T.SHOT
+    e = 0.225                      # eighth: 133 bpm in quarters, a hopping Reigen
 
-    # ============ HOOK 0 - 5.6: snare roll under the narrator, proud fanfare on 'machine guns', deflates on 'birds'
-    sec("hook", 0.0, 5.75)
-    roll(b, 0.15, 2.9, 0.12, 0.45)
-    q = 0.5
-    for k, (tt_, m) in enumerate([(2.95, 67), (3.2, 71), (3.45, 74), (3.7, 79)]):
-        b.add("horn", I.brass(F(m), 0.22 if k < 3 else 0.9, 0.75, _r(), "horn", scoop=-12), tt_, 0.15)
-    b.add("timpani", I.timpani(F(43), 0.8, _r()), 3.7, 0.0)
-    stab(b, 3.7, "G", 0.7, 0.6)
-    pad(b, 3.7, "G", 1.3, 0.25)
-    # 'a war against birds' (4.7-5.45): tuba questioning step-down, then the deflating slide on 'And lost.'
-    for k, m in enumerate([43, 42, 41]):
-        b.add("tuba", I.brass(F(m), 0.25, 0.7, _r(), "tuba"), 4.45 + k * 0.28, -0.1)
-    slide_down(b, 5.85, 62, -5.0, 0.9, 0.75)
-    b.add("timpani", I.timpani(F(38), 0.45, _r(), 1.2), 5.85, 0.0)
-    b.cues += [(0.15, "snare roll pp->mf under the hook"), (3.7, "rising horn fanfare + timpani on G (soldiers + machine guns)"),
-               (4.45, "tuba steps down on 'against birds'"), (5.85, "comic trombone fall on 'And lost.'")]
+    # ============ OPENING 0 - 6.95: Strasbourg from above. Low D drone + glass, a single soft bell-like toll
+    sec("open", 0.0, VT["dance"])
+    pad(b, 0.0, [38, 45, 50], 7.6, 0.35, 2.0, 1.2, 600)
+    b.add("glass", glass(F(81), 6.8, 0.25, _r()), 0.4, 0.2)
+    b.add("glass", glass(F(76), 5.0, 0.18, _r()), 2.2, -0.3)
+    b.add("drone", drone([F(38), F(45)], 6.7, 0.35, _r(), att=2.5, rel=0.4), 0.0, 0.0)
+    for k, (tm, m, v) in enumerate([(3.5, 69, 0.3), (4.0, 67, 0.28), (4.45, 65, 0.3), (5.2, 69, 0.32)]):
+        b.add("recorder", I.fife(F(m + 12), 0.4 if k < 3 else 1.1, v, _r()), tm, 0.15)
+    b.add("bigdrum", bigdrum(0.9, _r(), 50), VT["dance"], 0.0)
+    b.cues += [(0.0, "low D drone + glassy fifths over the aerial of Strasbourg"),
+               (3.5, "a lone recorder hints the first notes of the dance tune"),
+               (VT["dance"], "one deep drum beat on '...started to dance'")]
 
-    # ============ FARM 6.9 - 12: pastoral: banjo-ish pluck arpeggios + whistled theme, warm pad (G major, q = 0.5)
-    sec("farm", T.FLASH, S[4][0])
-    t0 = T.FLASH + 0.1
-    b.add("cymbal", I.cymbal(0.35, _r(), 2.0), T.FLASH, 0.0)
-    for bar in range(5):
-        tb = t0 + bar * 4 * q
-        ch = ["G", "C", "G", "D7", "G"][bar]
-        pad(b, tb, ch, 4 * q, 0.22, 0.3, 0.5, 900)
-        arp = CH[ch]["pad"]
-        for k in range(8):
-            m = arp[[0, 2, 1, 3, 2, 1, 3, 2][k]] + 12
-            b.add("pluck", I.pluck(F(m), 0.45 if k % 2 else 0.6, _r(), dur=0.5, bright=0.8, pos=0.12), tb + k * q / 2, 0.25)
-        b.add("bass", I.pluck(F(CH[ch]["oom"][0]), 0.8, _r(), dur=0.9), tb, -0.1)
-        b.add("bass", I.pluck(F(CH[ch]["oom"][1]), 0.6, _r(), dur=0.9), tb + 2 * q, -0.1)
-    wn = [(t, d, m, 0.8) for (t, d, m) in theme_notes(t0 + 4 * q, q, (1, 2, 3, 4))]
-    ts, y = I.whistle(wn, _r(), vib_depth=14)
-    b.add("whistle", y, ts, 0.1, 1.0)
-    b.cues += [(T.FLASH, "cymbal swell out of the flash; pastoral farm cue: plucked arpeggios + bass + warm pad"),
-               (t0 + 2.0, "a farmer whistles the Emu March theme")]
+    # ============ ALONE 6.95 - 15.84: "No music." The only rhythm is a faint heartbeat that won't stop
+    sec("alone", VT["dance"], VT["week"])
+    pad(b, 7.4, [38, 45], 8.6, 0.18, 1.5, 1.2, 500)
+    hb = 0.85
+    tm = VT["doesntStop"] - 0.1
+    k = 0
+    while tm < VT["week"] - 0.2:
+        v = 0.35 + 0.35 * k / 14
+        b.add("bigdrum", bigdrum(v, _r(), 46), tm, 0.0)
+        b.add("bigdrum", bigdrum(v * 0.55, _r(), 46), tm + 0.22, 0.0)
+        hb = max(0.6, hb * 0.975)
+        tm += hb
+        k += 1
+    b.add("glass", glass(F(75), 2.6, 0.2, _r()), VT["feet"] - 0.2, 0.3)   # Eb against the D drone: the blood
+    b.add("glass", glass(F(74), 1.8, 0.16, _r()), VT["feet"] + 0.6, -0.3)
+    b.cues += [(7.4, "almost nothing: a whisper of drone under 'No music. No reason.'"),
+               (VT["doesntStop"] - 0.1, "a slow heartbeat drum begins and slowly quickens (she doesn't stop)"),
+               (VT["feet"] - 0.2, "a dissonant glass Eb against the D on 'her feet bled'")]
 
-    # ============ ARRIVAL 12 - 16: tension ostinato (low pluck, minor), timpani crescendo, crash on the fence
-    sec("arrive", S[4][0], S[5][0])
-    t0 = S[4][0]
-    for k in range(int((T.FENCE_T - t0) / 0.25)):
-        m = [43, 43, 46, 43, 48, 43, 46, 41][k % 8]
-        b.add("bass", I.pluck(F(m), 0.55 + 0.25 * k / 12, _r(), dur=0.35), t0 + k * 0.25, -0.1)
-    for k in range(6):
-        b.add("timpani", I.timpani(F(43), 0.25 + 0.1 * k, _r(), 0.9), t0 + 0.25 + k * 0.5, 0.0)
-    pad(b, t0, "Gm", T.FENCE_T - t0, 0.25, 1.0, 0.1, 700)
-    roll(b, T.FENCE_T - 1.0, T.FENCE_T - 0.02, 0.15, 0.7)
-    stab(b, T.FENCE_T, "Eb", 0.95, 0.4)
-    b.add("cymbal", I.cymbal(0.8, _r(), 2.2), T.FENCE_T, 0.0)
-    b.add("timpani", I.timpani(F(39), 0.9, _r()), T.FENCE_T, 0.0)
-    b.cues += [(t0, "tension ostinato in G minor: low plucked bass, timpani pulses (emus arrive, eat)"),
-               (T.FENCE_T, "Eb brass stab + cymbal + timpani: the fence goes down")]
+    # ============ SPREAD 15.84 - 27.44: the pulse becomes a beat as the crowd grows; drone; the tune in fragments
+    sec("spread", VT["week"], VT["physicians"])
+    t0 = VT["week"] - 0.05
+    nb = int((VT["physicians"] - 0.2 - t0) / (8 * e))
+    for bar in range(nb):
+        tb = t0 + bar * 8 * e
+        u = bar / max(1, nb - 1)
+        b.add("bigdrum", bigdrum(0.45 + 0.35 * u, _r(), 50), tb, -0.05)
+        b.add("bigdrum", bigdrum(0.3 + 0.3 * u, _r(), 50), tb + 4 * e, -0.05)
+        if bar >= 2:
+            tabor_bar(b, tb, e, "walk" if bar < 4 else "dance", 0.3 + 0.35 * u)
+        if bar >= 3:
+            lo, hi = BASS[bar % 8]
+            lute(b, tb, lo + 12, 0.4 + 0.2 * u)
+            lute(b, tb + 4 * e, hi + 12, 0.35 + 0.2 * u)
+    b.add("drone", drone([F(38), F(45)], VT["physicians"] - VT["hundreds"] + 0.3, 0.45, _r(), att=1.5, rel=0.4), VT["hundreds"] - 0.4, 0.0)
+    # minor fragments of the tune, slow and lonely, on the chanter (heat / begging)
+    frag = [(23.6, 0.45, 69), (24.05, 0.45, 69), (24.5, 0.45, 74), (24.95, 0.9, 72), (25.9, 0.45, 69), (26.35, 0.45, 67), (26.8, 0.55, 65)]
+    melody(b, "chanter", frag, 0.4, "shawm", 0.15)
+    b.cues += [(t0, "the heartbeat becomes a dance beat: Landsknecht drum, then tabor, then lute as the dancers multiply"),
+               (VT["hundreds"] - 0.4, "bagpipe drones come in under 'hundreds'"),
+               (23.6, "a lonely shawm plays fragments of the tune (heat, begging to stop)")]
 
-    # ============ FARMERS 16 - 20.27: snare march builds, 'Machine guns.' stab
-    sec("farmers", S[5][0], S[6][0])
-    t0 = 16.0
+    # ============ PHYSICIANS 27.44 - 33.21: dry 'learned men' cue: staccato lute + tabor rim ticks, hangs on 'cure?'
+    sec("physicians", VT["physicians"], VT["more"])
+    t0 = VT["physicians"] - 0.1
+    q = 0.45
+    seq = [50, 57, 53, 57, 50, 57, 55, 57, 50, 57, 53, 57, 48, 55, 52, 55]
+    for k in range(int((VT["cure"] - 0.1 - t0) / (q / 2))):
+        m = seq[k % len(seq)]
+        lute(b, t0 + k * q / 2, m + 12, 0.5 if k % 2 == 0 else 0.32, 0.2, 0.35)
+        if k % 4 == 2:
+            b.add("tabor", tabor(0.3, _r(), rim=True), t0 + k * q / 2, 0.3)
+    b.add("bigdrum", bigdrum(0.7, _r(), 44), VT["hotBlood"] - 0.05, 0.0)
+    pad(b, VT["cure"] - 0.2, [50, 57, 64], 1.3, 0.3, 0.3, 0.15, 900)
+    b.add("glass", glass(F(81), 1.1, 0.18, _r()), VT["cure"], 0.2)
+    b.cues += [(t0, "staccato lute + dry rim ticks: the physicians examine (urine flask, books)"),
+               (VT["hotBlood"] - 0.05, "low drum on 'hot blood'"), (VT["cure"] - 0.2, "suspended chord hangs on 'Their cure?'")]
+
+    # ============ MORE / DANCING 33.21 / 33.99: two hits, then the groove starts building
+    sec("more", VT["more"], VT["council"])
+    for tm, v in [(VT["more"], 0.95), (VT["dancing"], 1.0)]:
+        b.add("bigdrum", bigdrum(v, _r(), 48), tm, 0.0)
+        b.add("tabor", tabor(v * 0.8, _r()), tm, 0.2)
+        pad(b, tm, [38, 50, 57, 62], 0.55, 0.45, 0.01, 0.4, 1400)
+    b.add("drone", drone([F(38), F(45)], 2.0, 0.7, _r(), att=0.05, rel=1.0), VT["dancing"], 0.0)
+    b.cues += [(VT["more"], "hit: 'More.'"), (VT["dancing"], "hit + drone blast: 'Dancing.'")]
+
+    # ============ COUNCIL 34.83 - 39.0: preparation groove (halls opened, stage built), tabor + lute, rising
+    sec("council", VT["council"], 39.0)
+    t0 = 39.0 - 2 * 8 * e        # two bars before the band
+    roll_t = t0 - 0.4
+    for k in range(int((t0 - VT["council"]) / e)):
+        b.add("tabor", tabor(0.25 + 0.03 * k, _r(), rim=True), VT["council"] + 0.15 + k * e * 2, 0.25)
     for bar in range(2):
-        snare_bar(b, t0 + bar * 2.0, q, "light", 0.35 + 0.15 * bar)
-        b.add("tuba", I.brass(F(43), 0.3, 0.45, _r(), "tuba"), t0 + bar * 2.0, -0.1)
-        b.add("tuba", I.brass(F(38), 0.3, 0.4, _r(), "tuba"), t0 + bar * 2.0 + 1.0, -0.1)
-    roll(b, 19.0, 19.4, 0.3, 0.75)
-    stab(b, 19.42, "D7", 0.95, 0.5)
-    b.add("timpani", I.timpani(F(38), 0.8, _r()), 19.42, 0.0)
-    b.cues += [(16.0, "light snare + tuba: the farmers' grievance"), (19.42, "D7 brass stab on 'Machine guns.' (dominant: the march is coming)")]
+        groove_bar(b, t0 + bar * 8 * e, e, bar, 0.5 + 0.15 * bar, True, bar == 1, "walk")
+    b.add("drone", drone([F(38), F(45)], 39.0 - t0 + 0.2, 0.5, _r(), att=2.0, rel=0.2), t0, 0.0)
+    b.cues += [(VT["council"], "rim ticks under the council"), (t0, "lute + tabor groove builds while the stage goes up")]
 
-    # ============ ARMY MARCH 20.27 - 25.33: full comic march (fife theme, oompah, snare), q = 0.5 from 20.4
-    sec("march", S[6][0], S[7][0])
-    t0 = 20.43
-    for bar in range(5):
-        tb = t0 + bar * 4 * q
-        ch = (PROG + ["G"])[bar]
-        oompah(b, tb, ch, q, 0.6, 0.36)
-        snare_bar(b, tb, q, "march", 0.55)
-    lead(b, "fife", theme_notes(t0, q, (1, 2, 3, 4)), 0.75, "fife", 0.15)
-    lead(b, "glock", theme_notes(t0, q, (1, 2, 3, 4)), 0.35, "glock", -0.2)
-    b.add("cymbal", I.cymbal(0.5, _r(), 1.6), t0, 0.0)
-    b.add("cymbal", I.cymbal(0.45, _r(), 1.6), t0 + 16 * q, 0.0)
-    b.cues += [(t0, "THE EMU MARCH, full band: fife + glock theme, tuba oompah, after-beat horns, field snare (army arrives)")]
-
-    # ============ DAY ONE 25.33 - 29.5: march continues (bar 1-2), scatters at 26.2: descending pizz + whoops
-    sec("dayone", S[7][0], S[8][0])
-    t0 = t0 + 20 * q        # 25.43, continues the grid
-    for bar in range(2):
-        tb = t0 + bar * 4 * q
-        if tb >= 26.2:
+    # ============ BAND 39.0 - 53.01: full diegetic dance band; pipers on 'pipers', big drums on 'drummers'; cut on 'banned'
+    sec("band", 39.0, VT["banned"])
+    t0 = 39.0
+    cut = VT["banned"] - 0.03
+    bar_t = [t0 + k * 8 * e for k in range(9)]           # 39.0, 40.8, 42.6, 44.4, 46.2, 48.0, 49.8, 51.6
+    b.add("drone", drone([F(38), F(45), F(50)], cut - t0, 0.8, _r(), att=0.15, rel=0.02), t0, 0.0)
+    for k, tb in enumerate(bar_t[:-1]):
+        if tb >= cut:
             break
-        oompah(b, tb, PROG[bar], q, 0.55, 0.32, beats=int(min(4, (26.2 - tb) / q)))
-        snare_bar(b, tb, q, "march", 0.5, int(min(16, (26.2 - tb) / (q / 4))))
-    lead(b, "fife", [n for n in theme_notes(t0, q, (1,)) if n[0] < 26.15], 0.7, "fife", 0.15)
-    # scatter: plucked notes run up and down in every direction, ending in a falling tuba
-    rr = _r()
-    for k in range(28):
-        m = 55 + int(rr.integers(0, 24))
-        b.add("pluck", I.pluck(F(m), 0.5, _r(), dur=0.3, bright=0.9), 26.45 + k * 0.07 + rr.uniform(-0.01, 0.01), rr.uniform(-0.7, 0.7))
-    lead(b, "glock", [(26.45 + k * 0.06, 0.1, 91 - k * 2) for k in range(12)], 0.35, "glock", 0.4)
-    slide_down(b, 28.6, 55, -7.0, 0.8, 0.6, "tuba")
-    b.cues += [(25.43, "march carries on into day one"), (26.45, "the band scatters: pizzicato and glock runs in every direction"),
-               (28.6, "tuba slides down: the emus are gone")]
+        steps = int(min(8, (cut - tb) / e + 0.5))
+        pat = "fill" if k in (0, 3, 6) else "dance"
+        groove_bar(b, tb, e, k, 0.8 if k >= 1 else 0.6, True, k >= 1, pat)
+    # melody: bars 1-8 from 40.8 (pipers), the B part doubled an octave up on a second shawm
+    mel = [n for n in tune(bar_t[1], e, range(1, 9)) if n[0] < cut - 0.05]
+    melody(b, "chanter", mel, 0.8, "bagpipe", 0.12, 0.98)
+    melody(b, "shawm2", [n for n in mel if n[0] >= bar_t[5]], 0.45, "shawm", -0.3, 0.85, 12)
+    # drummers: a fill right on the word, then the Landsknecht drum doubles
+    for k in range(6):
+        b.add("tabor", tabor(0.6 + 0.07 * k, _r()), VT["drummers"] - 0.05 + k * e / 2, 0.25)
+    for k in range(int((cut - 42.6) / (2 * e))):
+        b.add("bigdrum", bigdrum(0.55, _r(), 64), 42.6 + k * 2 * e + e, 0.35)
+    b.cues += [(t0, "THE BAND: bagpipe drones, Landsknecht drum, tabor, lute ('musicians were hired')"),
+               (bar_t[1], "the chanter takes the tune exactly on 'pipers'"), (VT["drummers"] - 0.05, "tabor fill on 'drummers', second drum joins"),
+               (bar_t[5], "B part, a second shawm doubles an octave up"), (cut, "dead stop on 'banned' (seal slams down)")]
 
-    # ============ DAM 29.5 - 33.8: suspense: low pad, string-like tremolo, heartbeat timpani, silence for the shots
-    sec("dam", S[8][0], 33.8)
-    t0 = S[8][0]
-    pad(b, t0, "Em", 4.2, 0.35, 1.2, 0.2, 650)
-    for k in range(8):
-        b.add("timpani", I.timpani(F(40), 0.35 + 0.05 * k, _r(), 0.7), t0 + 0.2 + k * 0.5, 0.0)
-        b.add("timpani", I.timpani(F(40), 0.2 + 0.03 * k, _r(), 0.5), t0 + 0.42 + k * 0.5, 0.0)
-    trem = np.arange(t0 + 1.0, 33.7, 0.06)
-    for k, tm in enumerate(trem):
-        b.add("pluck", I.pluck(F(71 + (1 if k % 2 else 0)), 0.12 + 0.25 * k / len(trem), _r(), dur=0.18, bright=0.6), tm, 0.3)
-    b.cues += [(t0, "suspense at the dam: low E minor pad, heartbeat timpani, rising tremolo; cut to silence for the shots")]
+    # ============ MOUNTAINS 53.6 - 60.25: pilgrimage: soft recorder (the tune, slow), lute arpeggios, warm pad
+    sec("mountains", VT["banned"] + 0.4, VT["sept"])
+    t0 = 54.35
+    ee = 0.4
+    for k in range(int((VT["sept"] - t0) / (4 * ee))):
+        tb = t0 + k * 4 * ee
+        ch = [[38, 45, 50, 53], [36, 43, 48, 52], [41, 48, 53, 57], [38, 45, 50, 53]][k % 4]
+        for j, m in enumerate(ch):
+            lute(b, tb + j * ee, m + 12, 0.4, -0.2, 1.4)
+        pad(b, tb, [m + 12 for m in ch[1:]], 4 * ee, 0.22, 0.6, 0.8, 700)
+    rec = tune(55.95, ee, (1, 2))
+    melody(b, "recorder", [(t, d * 0.95, m) for (t, d, m) in rec if t < 60.3], 0.4, "recorder", 0.2, 0.95)
+    b.add("glass", glass(F(86), 2.4, 0.18, _r()), VT["red"] - 0.3, 0.3)
+    b.cues += [(t0, "pilgrimage: lute arpeggios + warm pad as the wagons climb into the Vosges"),
+               (55.95, "the dance tune, slow and tender, on a recorder (shrine of St. Vitus)"),
+               (VT["red"] - 0.3, "a high glass tone on the red shoes")]
 
-    # ============ JAM 34.56: comic 'bwomp' (tuba fall) + timpani deflate
-    sec("jam", 33.8, S[10][0])
-    b.add("tuba", I.brass(F(41), 0.9, 0.85, _r(), "tuba", fall=-7.0), 34.62, -0.1)
-    b.add("timpani", I.timpani(F(36), 0.5, _r(), 1.2), 34.62, 0.0)
-    b.cues += [(34.62, "tuba 'bwomp' falls a fifth: the gun jams")]
+    # ============ SEPTEMBER 60.25 - 62.9: the tune slowly fades away (last phrase, ritardando, dying)
+    sec("sept", VT["sept"], VT["today"])
+    last = [(60.5, 0.55, 74), (61.1, 0.6, 72), (61.75, 0.7, 69), (62.5, 1.3, 67)]
+    melody(b, "recorder", last, 0.3, "recorder", 0.2, 0.9)
+    pad(b, 60.3, [50, 57, 62], 3.4, 0.2, 0.4, 1.5, 600)
+    b.cues += [(60.5, "the recorder slows and fades with the dancing (September)")]
 
-    # ============ TRUCK + CHASE 35.33 - 42.7: pickup, then a fast galop (q = 0.375, 160 bpm)
-    sec("chase", S[10][0], 42.75)
-    roll(b, 36.0, 37.0, 0.2, 0.8, 0.9)
-    qq = 0.375
-    t0 = 37.0
-    for bar in range(4):
-        tb = t0 + bar * 4 * qq
-        ch = PROG[bar % 4]
-        oompah(b, tb, ch, qq, 0.65, 0.34)
-        snare_bar(b, tb, qq, "drive", 0.55 + 0.05 * bar)
-    lead(b, "fife", theme_notes(t0, qq, (1, 2, 3, 4)), 0.8, "fife", 0.15)
-    lead(b, "glock", theme_notes(t0, qq, (1, 2, 3, 4), 12), 0.3, "glock", -0.25)
-    b.add("cymbal", I.cymbal(0.55, _r(), 1.6), t0, 0.0)
-    for tk in [40.62, 40.98, 41.3, 41.72, 42.1]:
-        b.add("timpani", I.timpani(F(38), 0.5, _r(), 0.6), tk, 0.0)
-    b.cues += [(36.0, "snare roll pickup: the gun goes on the truck"), (37.0, "galop: the Emu March at 160 bpm, driving snare, timpani on the bumps")]
+    # ============ QUESTIONS 62.9 - 69.85: low pulse + one plucked question figure per theory
+    sec("questions", VT["today"], VT["allWe"])
+    b.add("drone", drone([F(38)], VT["allWe"] - 63.2, 0.3, _r(), att=1.5, rel=0.3), 63.2, 0.0)
+    pad(b, 63.0, [38, 45, 53], 6.6, 0.22, 1.2, 0.6, 600)
+    for tm in np.arange(63.2, VT["allWe"] - 0.3, 0.9):
+        b.add("bigdrum", bigdrum(0.28, _r(), 44), tm, 0.0)
+    for tq in [VT["hysteria"], VT["bread"], VT["breaking"]]:
+        for j, m in enumerate([62, 65, 69, 70]):
+            lute(b, tq + 0.05 + j * 0.12, m, 0.45 - 0.05 * j, 0.3, 1.0)
+    b.cues += [(63.2, "low drone + slow pulse: 'To this day, no one knows why.'"),
+               (VT["hysteria"], "a rising plucked question figure on each theory (hysteria, bread, breaking point)")]
 
-    # ============ LUCKILY 42.7 - 44.6: hopeful music box rising; cut dead on 'Unluckily'
-    sec("hope", 42.75, 44.64)
-    lead(b, "musicbox", [(42.9 + k * 0.22, 0.2, m) for k, m in enumerate([67, 71, 74, 79, 83, 86, 91])], 0.55, "musicbox", 0.1)
-    b.cues += [(42.9, "music box climbs hopefully on 'Luckily, emus can't fly.'"), (44.64, "dead stop on 'Unluckily'")]
-
-    # ============ ZIP 45.22: brass 'bwaap' + snare rimshot as the emu zips off
-    sec("zip", 44.64, S[14][0])
-    stab(b, 45.25, "D7", 0.7, 0.25, low=False)
-    b.add("snare", I.snare(0.8, _r()), 45.25, 0.05)
-    b.cues += [(45.25, "brass hit + rimshot: it doesn't need to")]
-
-    # ============ RETREAT 46.17 - 50.17: slow defeated march in G minor (horn melody, soft tuba, muffled snare)
-    sec("retreat", S[14][0], S[15][0])
-    q2 = 0.62
-    t0 = S[14][0] + 0.1
-    for bar in range(2):
-        tb = t0 + bar * 4 * q2
-        ch = ["Gm", "Cm"][bar]
-        for k in range(4):
-            b.add("tuba", I.brass(F(CH[ch]["oom"][k % 2]), q2 * 0.7, 0.4, _r(), "soft"), tb + k * q2, -0.1)
-            if k % 2 == 1:
-                b.add("snare", I.snare(0.18, _r(), snappy=0.3), tb + k * q2, 0.05)
-        pad(b, tb, ch, 4 * q2, 0.18, 0.4, 0.5, 700)
-    lead(b, "horn", theme_notes(t0, q2, (1, 2), 0, True), 0.45, "horn", 0.1, 0.95)
-    b.cues += [(t0, "the theme in G minor, slow and soft (horn, muted tuba): the army pulls out")]
-
-    # ============ VERDICT 50.17 - 56: noble chorale (horns + pad), swelling on 'face any army in the world'
-    sec("verdict", S[15][0], S[16][0])
-    t0 = S[15][0] + 0.2
-    prog = [("C", 1.4), ("G", 1.4), ("Am", 1.4), ("D", 1.0), ("G", 1.6)]
-    tm = t0
-    for k, (ch, d) in enumerate(prog):
-        v = 0.28 + 0.07 * k
-        pad(b, tm, ch, d, v, 0.5, 0.6, 1000)
-        for j, m in enumerate(CH[ch]["pad"][1:]):
-            b.add("chorale", I.brass(F(m), d * 0.95, 0.35 + 0.06 * k, _r(), "soft", scoop=-6), tm + 0.01 * j, -0.3 + 0.3 * j)
-        tm += d
-    b.add("timpani", I.timpani(F(43), 0.45, _r(), 2.0), tm - 1.6, 0.0)
-    b.cues += [(t0, "warm brass chorale (C-G-Am-D-G) under the major's verdict")]
-
-    # ============ REFUSALS 56 - 62.67: plucky hopeful walk, three flat stabs, trombone fall on 'always no'
-    sec("refusals", S[16][0], S[17][0])
-    t0 = S[16][0] + 0.1
-    for k in range(int((58.6 - t0) / q)):
-        m = [55, 59, 62, 59][k % 4] - 12
-        b.add("bass", I.pluck(F(m), 0.6, _r(), dur=0.5), t0 + k * q, -0.1)
-        if k % 2:
-            b.add("pluck", I.pluck(F([71, 74][k // 2 % 2]), 0.35, _r(), dur=0.4, bright=0.8), t0 + k * q, 0.3)
-    for k, (t_, ch) in enumerate([(58.74, "C"), (59.95, "Cm"), (60.55, "Eb")]):
-        stab(b, t_, ch, 0.85 - 0.05 * k, 0.3)
-        b.add("timpani", I.timpani(F([36, 36, 39][k]), 0.6, _r(), 0.9), t_, 0.0)
-    slide_down(b, 61.8, 58, -6.0, 1.2, 0.7)
-    b.cues += [(t0, "hopeful plucked walk: the farmers write again"), (58.74, "brass stabs on 1934 (C), 1943 (Cm), 1948 (Eb)"),
-               (61.8, "trombone fall on 'always no'")]
-
-    # ============ ANTHEM 62.67 - 69: triumphant: theme in full brass, cymbals, final G chord on 'Undefeated.'
-    sec("anthem", S[17][0], T.DUR)
-    q3 = 0.42
-    t0 = 62.75
-    roll(b, 62.7, 63.2, 0.25, 0.7)
-    notes = theme_notes(t0 + 0.45, q3, (1, 2))         # 2 bars = 3.36 s -> ends ~66.6; 'Undefeated.' at 65.89
-    lead(b, "horn", [(t, d, m) for (t, d, m) in notes if t < 65.75], 0.7, "horn", 0.1, 0.9)
-    lead(b, "fife", [(t, d, m + 12) for (t, d, m) in notes if t < 65.75], 0.45, "fife", 0.25)
-    for bar in range(2):
-        tb = t0 + 0.45 + bar * 4 * q3
-        ch = ["G", "C"][bar]
-        oompah(b, tb, ch, q3, 0.55, 0.32, beats=4 if bar == 0 else 3)
-        snare_bar(b, tb, q3, "march", 0.5, 16 if bar == 0 else 12)
-    roll(b, 65.35, 65.86, 0.4, 0.9)
-    stab(b, 65.89, "G", 1.0, 2.2)
-    pad(b, 65.89, "G", 2.4, 0.4, 0.05, 1.2, 1300)
-    b.add("cymbal", I.cymbal(0.9, _r(), 3.0), 65.89, 0.0)
-    b.add("timpani", I.timpani(F(43), 1.0, _r(), 3.0), 65.89, 0.0)
-    for m in [79, 83, 86, 91]:
-        b.add("glock", I.glock(F(m), 0.5, _r(), 2.8), 65.92, 0.2)
-    b.cues += [(62.75, "anthem: the Emu March in full brass over the coat of arms"),
-               (65.89, "final G major chord, cymbal + timpani + glock sparkle on 'Undefeated.', rings out to the end")]
-    end = np.ones(N)
-    a = ns(T.DUR - 1.2)
-    end[a:] = np.linspace(1, 0, N - a) ** 1.5
-    for k in b.tr:
-        b.tr[k] *= end[None, :]
+    # ============ FINALE 69.85 - 75.5: the tune returns for the last line and stops dead on the final note
+    sec("finale", VT["allWe"], T.DUR)
+    t0 = 70.5
+    for k in range(int((t0 - VT["allWe"] - 0.1) / (e / 2))):
+        b.add("tabor", tabor(0.25 + 0.05 * k, _r(), rim=True), VT["allWe"] + 0.1 + k * e / 2, 0.25)
+    bars = [t0, t0 + 8 * e, t0 + 16 * e]     # 70.5, 72.3, 74.1
+    end_t = bars[2] + 4 * e                  # 75.0
+    b.add("drone", drone([F(38), F(45), F(50)], end_t - t0 + 0.05, 0.8, _r(), att=0.2, rel=0.02), t0, 0.0)
+    for k, tb in enumerate(bars):
+        groove_bar(b, tb, e, [0, 1, 7][k], 0.85, True, True, "dance" if k < 2 else "fill")
+    mel = tune(t0, e, (1, 2, 4), shift_to={1: 0, 2: 1, 4: 2})
+    mel = [(t, (0.15 if m == 62 and t > 74.5 else d), m) for (t, d, m) in mel]
+    melody(b, "chanter", mel, 0.85, "bagpipe", 0.12, 0.98)
+    melody(b, "shawm2", mel, 0.4, "shawm", -0.3, 0.85, 12)
+    b.add("bigdrum", bigdrum(1.0, _r(), 46), end_t, 0.0)
+    b.add("tabor", tabor(1.0, _r()), end_t, 0.2)
+    pad(b, end_t, [38, 45, 50, 57], 0.1, 0.5, 0.005, 0.35, 1600)
+    b.cues += [(VT["allWe"], "rim-tick pickup: 'All we know...'"),
+               (t0, "the full band returns with the tune ('for one summer, Strasbourg couldn't stop dancing')"),
+               (end_t, "...and stops dead on the last beat, one final drum")]
     return b
 
 
-TARGET = {"fife": -1.0, "whistle": 0.0, "glock": -7.0, "tuba": -2.5, "pah": -8.0, "snare": -5.0, "cymbal": -11.0,
-          "stab": -2.5, "timpani": -5.0, "pad": -5.0, "pluck": -4.0, "bass": -4.0, "horn": -1.5, "musicbox": -2.0, "chorale": -3.0}
+TARGET = {"chanter": -1.0, "shawm2": -6.0, "recorder": -1.5, "drone": -6.0, "lute": -5.0, "tabor": -6.0, "bigdrum": -3.0,
+          "pad": -7.0, "glass": -9.0}
 
 
 def render(b, ref=-20.0):
-    hall = make_ir(1.4, 7, pre=0.018, hf=1.4)
+    square = make_ir(1.2, 9, pre=0.02, hf=1.5, early=[(0.05, 0.35, -0.4), (0.11, 0.3, 0.5), (0.19, 0.2, -0.2)])
     dry = np.zeros((2, N))
     wet = np.zeros((2, N))
     for k, x in b.tr.items():
@@ -372,6 +385,28 @@ def render(b, ref=-20.0):
         g = dbg(ref + TARGET.get(k, -6) - L)
         x = x * g
         dry += x
-        wet += b.send[k] * x
-    out = dry + 0.8 * convolve_st(wet.mean(0), hall)[:, :N]
+        wet += {"glass": 0.4, "recorder": 0.3, "pad": 0.25}.get(k, 0.18) * x
+    out = dry + 0.8 * convolve_st(wet.mean(0), square)[:, :N]
+    # hard cut of the band on 'banned': kill everything (incl. reverb tails) except a 0.25 s natural decay
+    c = ns(VT["banned"] - 0.03)
+    tail = ns(0.25)
+    g = np.ones(N)
+    g[c:c + tail] = np.linspace(1, 0, tail) ** 2
+    m0 = ns(53.6)
+    g[c + tail:m0] = 0.0
+    # the mountain section starts fresh: let it fade in over its own attacks
+    out *= g[None, :]
+    # final stop: everything dies 0.35 s after the last hit, leaving silence-free ring
+    e0 = ns(75.0 + 0.05)
+    out[:, e0:] *= np.linspace(1, 0.0, N - e0)[None, :] ** 1.5
     return hp(out, 30, 2), {}
+
+
+if __name__ == "__main__":
+    import time
+    from dsp import write_wav
+    t = time.time()
+    b = build()
+    out, _ = render(b)
+    write_wav("music_preview.wav", out / (np.abs(out).max() + 1e-9) * 0.8)
+    print("done", time.time() - t, {k: round(integrated(v), 1) for k, v in b.tr.items()})
