@@ -1,7 +1,7 @@
 # Builds one TTS prompt per (episode, speaker): all lines joined with long pauses.
 # Writes batches/<ep>__<who>.json with the line indices, prints the prompts.
 import json, sys, os, re
-ACCENT = {"kalle": "[strong Berlin accent] ", "manne": "[strong Berlin accent] "}
+ACCENT = {w: "[strong Berlin accent] " for w in ("kalle", "manne", "dennis", "gisela", "mandy")}
 ep = json.load(open(sys.argv[1]))
 os.makedirs("audio/batches", exist_ok=True)
 by = {}
