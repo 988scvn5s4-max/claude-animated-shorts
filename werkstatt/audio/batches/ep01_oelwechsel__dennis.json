@@ -1,0 +1,18 @@
+{
+ "ep": "ep01_oelwechsel",
+ "who": "dennis",
+ "lines": [
+  1,
+  3,
+  5,
+  7,
+  15,
+  22,
+  24,
+  26,
+  30,
+  35,
+  39
+ ],
+ "prompt": "[casual] Drinne.\n[long pause]\n[casual] Na, da wo dit Blaue imma rinkommt.\n[long pause]\n[proud] Na und? Jetzt sind die Scheiben jeschmiert.\n[long pause]\n[casual] Jib ma Feuer.\n[long pause]\n[proud] Die Scheiben sind schon fertig!\n[long pause]\n[proud] Und dit Wischwasser hab ick ooch schon umjefüllt.\n[long pause]\n[happy] In'n Motor. Da war ja jetzt Platz.\n[long pause]\n[happy] Danke, Chef!\n[long pause]\n[happy] Riecht sogar nach Zitrone!\n[long pause]\n[excited] Hat jehalten!\n[long pause]\n[happy] Ick fahr Sie! Mit'm Golf. Der is ja jetzt sauber."
+}

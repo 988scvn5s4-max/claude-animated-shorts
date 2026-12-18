@@ -1,0 +1,17 @@
+{
+ "ep": "ep01_oelwechsel",
+ "who": "manne",
+ "lines": [
+  12,
+  14,
+  16,
+  18,
+  20,
+  28,
+  29,
+  32,
+  36,
+  38
+ ],
+ "prompt": "[strong Berlin accent] [grumpy] Na, Männer? Is mein Golf fertig?\n[long pause]\n[strong Berlin accent] [suspicious] Wat heißt fast?\n[long pause]\n[strong Berlin accent] [angry] Ick wollte'n Ölwechsel!\n[long pause]\n[strong Berlin accent] [casual] Wat kostet mich der Spaß?\n[long pause]\n[strong Berlin accent] [shouting] Fürn Ölwechsel?!\n[long pause]\n[strong Berlin accent] [angry] Ick fahr jetzt!\n[long pause]\n[strong Berlin accent] [panicked] Warum schäumt mein Auspuff?!\n[long pause]\n[strong Berlin accent] [shouting] Ick zeig euch an!\n[long pause]\n[strong Berlin accent] [shouting] Gisela! Ick bin dein Bruder!\n[long pause]\n[strong Berlin accent] [angry] Und wie komm ick jetzt nach Hause?"
+}

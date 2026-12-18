@@ -1,0 +1,5 @@
+engine/node_modules/
+build/
+out/
+audio/lines/
+audio/split_report.txt
