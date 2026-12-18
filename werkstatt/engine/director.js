@@ -405,10 +405,16 @@ export class Director {
         pos = r.pos.lerp(r.center, 0.06 * smooth(u)); const c = r.center;
         look = c.clone().add(V(0, -0.25, 0));
         if (far.length) {
-          const fh = this.head(far[far.length - 1]);
+          const carId = far.find(i => this.ev.some(e => e.type === 'in_car' && e.who === i && t >= e.t));
+          const fh = this.head(carId || far[far.length - 1]);
           const k = smoother((t - line.end - 0.5) / 1.1);
           look.lerp(fh.clone().add(V(0, -0.1, 0)), k);
-          pos.lerp(fh.clone().add(V(0.9, 0.05, 2.6)), k * 0.75);
+          if (carId) {
+            // look in through the side window of the car
+            pos.lerp(fh.clone().add(V(1.6, 0.1, 0.9)), k * 0.9);
+          } else {
+            pos.lerp(fh.clone().add(V(0.9, 0.05, 2.6)), k * 0.75);
+          }
         }
         fov = 46; focus = look.clone(); blur = 0.3;
         break;
